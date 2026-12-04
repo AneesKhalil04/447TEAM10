@@ -40,6 +40,7 @@ function TrendChart({ data, period }: TrendChartProps) {
         />
         <Tooltip
           labelFormatter={(label) => formatPeriodLabel(String(label), period)}
+          cursor={{ stroke: "var(--chart-axis)", strokeDasharray: "4 4" }}
           contentStyle={{
             background: "var(--panel-bg)",
             border: "1px solid var(--border-line)",
@@ -47,15 +48,24 @@ function TrendChart({ data, period }: TrendChartProps) {
             fontSize: 13,
           }}
         />
-        <Legend wrapperStyle={{ fontSize: 13 }} />
-        <Line type="monotone" dataKey="visits" name="Visits" stroke="var(--umbc-gold)" strokeWidth={2} dot={false} />
+        <Legend iconType="plainline" wrapperStyle={{ fontSize: 13, color: "var(--chart-label)" }} />
+        <Line
+          type="monotone"
+          dataKey="visits"
+          name="Visits"
+          stroke="var(--series-visits)"
+          strokeWidth={2}
+          dot={false}
+          activeDot={{ r: 5, stroke: "var(--panel-bg)", strokeWidth: 2 }}
+        />
         <Line
           type="monotone"
           dataKey="students_served"
           name="Students served"
-          stroke="var(--chart-accent-2)"
+          stroke="var(--series-students)"
           strokeWidth={2}
           dot={false}
+          activeDot={{ r: 5, stroke: "var(--panel-bg)", strokeWidth: 2 }}
         />
       </LineChart>
     </ResponsiveContainer>

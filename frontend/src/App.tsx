@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { fetchCurrentUser, logout } from "./api/auth";
 import { SESSION_EXPIRED_EVENT } from "./api/client";
 import { fetchTestToolsEnabled } from "./api/testing";
@@ -80,47 +80,56 @@ function App({
     setUser(null);
   };
 
-  const header = (
-    <header className={`dash-header${user ? " with-user" : ""}`}>
-      <div>
-        <p className="dash-eyebrow">Dean of Students &middot; Basic Needs Impact</p>
-        <h1>Retriever Essentials Impact Dashboard</h1>
-      </div>
-      {user && (
-        <div className="user-bar">
-          <span>
-            Signed in as <strong>{user.username}</strong> ({ROLE_LABELS[user.role]}
-            {user.office ? `, ${user.office}` : ""})
-          </span>
-          <button type="button" className="reset-button" onClick={() => void handleSignOut()}>
-            Sign out
-          </button>
+  const userBar = user && (
+    <div className="user-bar">
+      <span>
+        Signed in as <strong>{user.username}</strong> ({ROLE_LABELS[user.role]}
+        {user.office ? `, ${user.office}` : ""})
+      </span>
+      <button type="button" className="header-button" onClick={() => void handleSignOut()}>
+        Sign out
+      </button>
+    </div>
+  );
+
+  // The black UMBC header band, a centered content column, and a footer band.
+  const page = (content: ReactNode, nav?: ReactNode) => (
+    <div className="app-shell">
+      <header className="site-header">
+        <div className="site-header-inner">
+          <div className="brand">
+            <span className="brand-mark" aria-hidden="true">
+              RE
+            </span>
+            <div>
+              <p className="dash-eyebrow">UMBC &middot; Dean of Students &middot; Basic Needs Impact</p>
+              <h1>Retriever Essentials Impact Dashboard</h1>
+            </div>
+          </div>
+          {userBar}
         </div>
-      )}
-    </header>
+        {nav}
+      </header>
+      <main className="dash-page">{content}</main>
+      <footer className="site-footer">
+        Retriever Essentials &middot; Dean of Students Office &middot; UMBC
+      </footer>
+    </div>
   );
 
   if (user === undefined) {
-    return (
-      <main className="dash-page">
-        {header}
-        <p className="card-note">Loading…</p>
-      </main>
-    );
+    return page(<p className="card-note">Loading…</p>);
   }
 
   if (user === null) {
-    return (
-      <main className="dash-page">
-        {header}
-        <LoginPage
-          notice={notice}
-          onSignedIn={(signedIn) => {
-            setNotice(null);
-            setUser(signedIn);
-          }}
-        />
-      </main>
+    return page(
+      <LoginPage
+        notice={notice}
+        onSignedIn={(signedIn) => {
+          setNotice(null);
+          setUser(signedIn);
+        }}
+      />,
     );
   }
 
@@ -133,33 +142,32 @@ function App({
   ];
   const current = tabs.some(({ id }) => id === tab) ? tab : "dashboard";
 
-  return (
-    <main className="dash-page">
-      {header}
+  const nav = (
+    <nav className="app-tabs" role="tablist" aria-label="Sections">
+      {tabs.map(({ id, label }) => (
+        <button
+          key={id}
+          type="button"
+          role="tab"
+          id={`tab-${id}`}
+          aria-selected={current === id}
+          aria-controls={`panel-${id}`}
+          onClick={() => open(id)}
+        >
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
 
-      <nav className="app-tabs" role="tablist" aria-label="Sections">
-        {tabs.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            id={`tab-${id}`}
-            aria-selected={current === id}
-            aria-controls={`panel-${id}`}
-            onClick={() => open(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
-
-      <div role="tabpanel" id={`panel-${current}`} aria-labelledby={`tab-${current}`} className="app-panel">
-        {current === "dashboard" && <Dashboard onGoToUpload={canUpload ? () => open("upload") : undefined} />}
-        {current === "upload" && <UploadPage onViewDashboard={() => open("dashboard")} />}
-        {current === "users" && <UsersPage currentUserId={user.id} />}
-        {current === "testing" && <TestingPage />}
-      </div>
-    </main>
+  return page(
+    <div role="tabpanel" id={`panel-${current}`} aria-labelledby={`tab-${current}`} className="app-panel">
+      {current === "dashboard" && <Dashboard onGoToUpload={canUpload ? () => open("upload") : undefined} />}
+      {current === "upload" && <UploadPage onViewDashboard={() => open("dashboard")} />}
+      {current === "users" && <UsersPage currentUserId={user.id} />}
+      {current === "testing" && <TestingPage />}
+    </div>,
+    nav,
   );
 }
 

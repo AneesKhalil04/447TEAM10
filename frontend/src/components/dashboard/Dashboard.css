@@ -1,46 +1,23 @@
 .dash-page {
-  --panel-bg: #ffffff;
-  --border-line: #e2e2e2;
-  --chart-grid: #ececec;
-  --chart-axis: #bdbdbd;
-  --chart-label: #6b6b6b;
-  --chart-accent-2: #3a3a3a;
-  --alert-bg: #fff4f2;
-  --alert-line: #e8b4ab;
-
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  width: 100%;
   max-width: 72rem;
   margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  padding: 1.75rem 1rem 3rem;
 }
 
-.dash-header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  border-bottom: 3px solid var(--umbc-gold);
-  padding-bottom: 1rem;
-}
-
-.dash-eyebrow {
-  margin: 0;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--chart-label);
-}
-
-.dash-header h1 {
-  margin: 0;
-  font-size: 1.75rem;
-}
-
+/* The one-sentence summary reads as the headline of the page. */
 .dash-takeaway {
   margin: 0;
-  color: var(--chart-label);
-  max-width: 62ch;
+  padding: 1rem 1.25rem;
+  background: var(--panel-bg);
+  border-left: 5px solid var(--umbc-gold);
+  border-radius: 0 10px 10px 0;
+  box-shadow: var(--card-shadow);
+  font-size: 1.05rem;
+  line-height: 1.5;
 }
 
 .dash-filters {
@@ -81,7 +58,7 @@
 }
 
 .reset-button:hover {
-  border-color: var(--umbc-gold);
+  border-color: var(--umbc-black);
 }
 
 .primary-button {
@@ -93,6 +70,11 @@
   background: var(--umbc-gold);
   color: var(--umbc-black);
   cursor: pointer;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: var(--umbc-gold-deep);
+  border-color: var(--umbc-gold-deep);
 }
 
 .primary-button:disabled {
@@ -110,8 +92,14 @@
   background: var(--panel-bg);
   border: 1px solid var(--border-line);
   border-radius: 10px;
+  box-shadow: var(--card-shadow);
   padding: 1.25rem;
   min-width: 0;
+}
+
+/* KPI cards carry a gold cap, like the header band. */
+.kpi-card {
+  border-top: 4px solid var(--umbc-gold);
 }
 
 .kpi-top {
@@ -122,7 +110,10 @@
 }
 
 .kpi-label {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--chart-label);
 }
 
@@ -132,14 +123,18 @@
 }
 
 .kpi-value {
-  font-size: 2rem;
+  font-size: 2.4rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
-  margin-top: 0.25rem;
+  margin-top: 0.35rem;
 }
 
 .kpi-delta {
-  margin-top: 0.25rem;
-  font-size: 0.8rem;
+  margin-top: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -162,7 +157,12 @@
 }
 
 .card-title {
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.dash-grid .card-title {
+  margin-bottom: 0.75rem;
 }
 
 .card-note {
@@ -193,6 +193,7 @@
 }
 
 .office-table th {
+  background: var(--page-bg);
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -236,10 +237,9 @@
 }
 
 .dash-footnote {
+  margin: 0;
   font-size: 0.8rem;
   color: var(--chart-label);
-  border-top: 1px solid var(--border-line);
-  padding-top: 1rem;
   max-width: 72ch;
 }
 
@@ -261,6 +261,7 @@
 .period-toggle,
 .range-presets {
   display: inline-flex;
+  background: var(--panel-bg);
   border: 1px solid var(--border-line);
   border-radius: 6px;
   overflow: hidden;
@@ -281,9 +282,16 @@
   border-left: 1px solid var(--border-line);
 }
 
+.period-toggle button:hover,
+.range-presets button:hover {
+  background: var(--umbc-gold-tint);
+}
+
+/* Selected segment: black with gold text, matching the header. */
 .period-toggle button[aria-pressed="true"],
 .range-presets button[aria-pressed="true"] {
-  background: var(--umbc-gold);
+  background: var(--umbc-black);
+  color: var(--umbc-gold);
   font-weight: 600;
 }
 
