@@ -1,29 +1,122 @@
+/* Page frame: black UMBC header band, centered content, black footer band. */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-header {
+  background: var(--umbc-black);
+  color: #ffffff;
+  border-bottom: 5px solid var(--umbc-gold);
+}
+
+.site-header-inner {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.brand-mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: var(--umbc-gold);
+  color: var(--umbc-black);
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
+}
+
+.dash-eyebrow {
+  margin: 0 0 0.15rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--umbc-gold);
+}
+
+.site-header h1 {
+  margin: 0;
+  font-size: 1.55rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.user-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  color: #cfcfcf;
+}
+
+.user-bar strong {
+  color: #ffffff;
+}
+
+.header-button {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #555555;
+  border-radius: 6px;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.header-button:hover {
+  border-color: var(--umbc-gold);
+  color: var(--umbc-gold);
+}
+
+/* Section tabs sit along the bottom of the header band. */
 .app-tabs {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1rem;
   display: flex;
   gap: 0.25rem;
-  border-bottom: 1px solid var(--border-line);
-  margin-top: -1rem;
+  overflow-x: auto;
 }
 
 .app-tabs button {
   font: inherit;
   font-weight: 600;
-  padding: 0.6rem 1.1rem;
+  padding: 0.65rem 1.1rem;
   border: 0;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
+  border-radius: 8px 8px 0 0;
   background: transparent;
-  color: var(--chart-label);
+  color: #bdbdbd;
   cursor: pointer;
+  white-space: nowrap;
+}
+
+.app-tabs button:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .app-tabs button[aria-selected="true"] {
   color: var(--umbc-black);
-  border-bottom-color: var(--umbc-gold);
-}
-
-.app-tabs button:hover {
-  color: var(--umbc-black);
+  background: var(--umbc-gold);
 }
 
 .app-panel {
@@ -32,8 +125,27 @@
   gap: 1.5rem;
 }
 
-/* The tab strip underlines the header instead. */
-.dash-page > .dash-header {
-  border-bottom: 0;
-  padding-bottom: 0;
+.site-footer {
+  margin-top: auto;
+  background: var(--umbc-black);
+  color: #a8a8a8;
+  font-size: 0.78rem;
+  padding: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.5rem;
+  border-top: 3px solid var(--umbc-gold);
+}
+
+@media (max-width: 600px) {
+  .site-header h1 {
+    font-size: 1.2rem;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    font-size: 0.95rem;
+  }
 }

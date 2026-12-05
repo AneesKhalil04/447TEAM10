@@ -32,6 +32,7 @@ function PoundsChart({ data, period }: PoundsChartProps) {
         <Tooltip
           labelFormatter={(label) => formatPeriodLabel(String(label), period)}
           formatter={(value) => [`${Number(value).toLocaleString()} lb`, "Pounds distributed"]}
+          cursor={{ fill: "var(--umbc-gold-tint)" }}
           contentStyle={{
             background: "var(--panel-bg)",
             border: "1px solid var(--border-line)",
@@ -39,7 +40,7 @@ function PoundsChart({ data, period }: PoundsChartProps) {
             fontSize: 13,
           }}
         />
-        <Bar dataKey="pounds_distributed" name="Pounds distributed" fill="var(--umbc-black)" radius={[3, 3, 0, 0]} />
+        <Bar dataKey="pounds_distributed" name="Pounds distributed" fill="var(--series-pounds)" radius={[4, 4, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );

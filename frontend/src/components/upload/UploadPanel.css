@@ -96,7 +96,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  background: #fff8e1;
+  background: var(--umbc-gold-tint);
   border: 1px solid var(--umbc-gold);
   border-radius: 8px;
   font-size: 0.9rem;

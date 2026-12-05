@@ -1,15 +1,63 @@
 :root {
+  /* UMBC brand */
   --umbc-gold: #ffc72c;
+  --umbc-gold-deep: #fdb515;
+  --umbc-gold-tint: #fff8e1;
   --umbc-black: #1c1c1c;
+
+  /* Surfaces and ink */
+  --page-bg: #f4f4f4;
+  --panel-bg: #ffffff;
+  --border-line: #e2e2e2;
+  --chart-grid: #ececec;
+  --chart-axis: #bdbdbd;
+  --chart-label: #5c5c5c;
+  --alert-bg: #fff4f2;
+  --alert-line: #e8b4ab;
+
+  /* Chart series. Checked with the dataviz palette validator against white:
+     both clear 3:1 contrast and stay distinct under colour-vision deficiency. */
+  --series-visits: #b8860b;
+  --series-students: #2370cd;
+  --series-pounds: var(--umbc-black);
+
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--umbc-black);
+  background: var(--page-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--umbc-gold);
+  outline-offset: 2px;
 }
 
 /* Dates and times stay on one line; the table scrolls sideways on narrow screens instead. */
 .nowrap {
   white-space: nowrap;
+}
+
+input[type="file"]::file-selector-button {
+  font: inherit;
+  font-weight: 600;
+  margin-right: 0.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--umbc-black);
+  border-radius: 6px;
+  background: var(--panel-bg);
+  color: var(--umbc-black);
+  cursor: pointer;
+}
+
+input[type="file"]::file-selector-button:hover {
+  background: var(--umbc-gold-tint);
 }
