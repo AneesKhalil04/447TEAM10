@@ -57,4 +57,5 @@ desktop.ini
 
 # Local tooling files
 CLAUDE.md
+AGENTS.md
 .claude/
