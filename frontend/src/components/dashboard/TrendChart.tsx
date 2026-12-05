@@ -8,12 +8,24 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { WeeklyTotal } from "../../types/dashboard";
-import { formatPeriodLabel, formatPeriodTick, type Period } from "./utils";
+import { formatPeriodLabel, formatPeriodTick, pointAt, type Period, type PeriodTotal } from "./utils";
 
 interface TrendChartProps {
-  data: WeeklyTotal[];
+  data: PeriodTotal[];
   period: Period;
+}
+
+interface DotProps {
+  cx?: number;
+  cy?: number;
+  stroke?: string;
+  payload?: PeriodTotal;
+}
+
+/** Partial months get a hollow dot so their smaller totals do not read as real drops. */
+function PartialDot({ cx, cy, stroke, payload }: DotProps) {
+  if (!payload?.partial || cx === undefined || cy === undefined) return null;
+  return <circle cx={cx} cy={cy} r={4} fill="var(--panel-bg)" stroke={stroke} strokeWidth={2} strokeDasharray="2 2" />;
 }
 
 function TrendChart({ data, period }: TrendChartProps) {
@@ -27,7 +39,7 @@ function TrendChart({ data, period }: TrendChartProps) {
         <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
         <XAxis
           dataKey="week_start"
-          tickFormatter={(start) => formatPeriodTick(String(start), period)}
+          tickFormatter={(start) => formatPeriodTick(String(start), period) + (pointAt(data, start)?.partial ? "*" : "")}
           stroke="var(--chart-axis)"
           tick={{ fill: "var(--chart-label)", fontSize: 12 }}
           minTickGap={24}
@@ -39,7 +51,7 @@ function TrendChart({ data, period }: TrendChartProps) {
           allowDecimals={false}
         />
         <Tooltip
-          labelFormatter={(label) => formatPeriodLabel(String(label), period)}
+          labelFormatter={(label) => formatPeriodLabel(String(label), period, pointAt(data, label))}
           cursor={{ stroke: "var(--chart-axis)", strokeDasharray: "4 4" }}
           contentStyle={{
             background: "var(--panel-bg)",
@@ -55,7 +67,7 @@ function TrendChart({ data, period }: TrendChartProps) {
           name="Visits"
           stroke="var(--series-visits)"
           strokeWidth={2}
-          dot={false}
+          dot={<PartialDot />}
           activeDot={{ r: 5, stroke: "var(--panel-bg)", strokeWidth: 2 }}
         />
         <Line
@@ -64,7 +76,7 @@ function TrendChart({ data, period }: TrendChartProps) {
           name="Students served"
           stroke="var(--series-students)"
           strokeWidth={2}
-          dot={false}
+          dot={<PartialDot />}
           activeDot={{ r: 5, stroke: "var(--panel-bg)", strokeWidth: 2 }}
         />
       </LineChart>

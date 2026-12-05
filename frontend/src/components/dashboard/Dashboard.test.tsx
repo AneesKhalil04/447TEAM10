@@ -92,7 +92,7 @@ describe("Dashboard", () => {
     await waitFor(() =>
       expect(fetchSummary).toHaveBeenLastCalledWith({ officeId: null, start: null, end: null }, expect.any(AbortSignal)),
     );
-    expect(await screen.findByText(/all uploaded weeks\.$/)).toBeInTheDocument();
+    expect(await screen.findByText(/all uploaded weeks\. The busiest week/)).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("From"), { target: { value: "2026-01-05" } });
     for (const name of ["Last 4 weeks", "Last 12 weeks", "All time"]) {
@@ -133,6 +133,43 @@ describe("Dashboard", () => {
     );
     render(<Dashboard fetchSummary={fetchSummary} />);
     expect(await screen.findByText("+45 (+23%) vs previous 12 weeks")).toBeInTheDocument();
+    expect(screen.getByText(/That is up 23% \(\+45 visits\) from the previous 12 weeks\./)).toBeInTheDocument();
+  });
+
+  it("names the busiest week and the weekly average in the summary", async () => {
+    render(<Dashboard fetchSummary={vi.fn().mockResolvedValue(summary())} />);
+    expect(
+      await screen.findByText(/The busiest week was the week of Jan 12, 2026, with 135 visits \(about 123 a week on average\)\.$/),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the latest week next to the week before it", async () => {
+    render(<Dashboard fetchSummary={vi.fn().mockResolvedValue(summary())} />);
+    const card = await screen.findByRole("region", { name: "Latest week" });
+    expect(card).toHaveTextContent("Week of Jan 12, 2026");
+    expect(card).toHaveTextContent("135");
+    expect(card).toHaveTextContent("+25 (+23%) vs the week before");
+    expect(card).toHaveTextContent("1,200 lb");
+  });
+
+  it("does not compare the latest week with an older week when the week before is missing", async () => {
+    const weeks = [
+      { week_start: "2025-12-29", visits: 110, students_served: 78, pounds_distributed: 1000 },
+      { week_start: "2026-01-12", visits: 135, students_served: 92, pounds_distributed: 1200 },
+    ];
+    render(<Dashboard fetchSummary={vi.fn().mockResolvedValue(summary({ weeks }))} />);
+    const card = await screen.findByRole("region", { name: "Latest week" });
+    expect(card).toHaveTextContent("no data for the week before");
+  });
+
+  it("explains partial months in the monthly view", async () => {
+    render(<Dashboard fetchSummary={vi.fn().mockResolvedValue(summary())} />);
+    await screen.findByText("Visits & students served per week");
+    expect(screen.queryByText(/are partial months/)).not.toBeInTheDocument();
+
+    // Jan 5 and Jan 12 leave later January weeks out, so January is partial.
+    fireEvent.click(screen.getByRole("button", { name: "Monthly" }));
+    expect(screen.getByText(/are partial months/)).toBeInTheDocument();
   });
 
   it("lists every office in the breakdown table", async () => {

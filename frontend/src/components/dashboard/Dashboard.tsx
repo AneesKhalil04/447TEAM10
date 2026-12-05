@@ -3,11 +3,12 @@ import { fetchDashboardSummary, type DashboardFilters } from "../../api/dashboar
 import type { DashboardSummary, DateRange } from "../../types/dashboard";
 import DashboardFiltersBar from "./DashboardFiltersBar";
 import KpiCard from "./KpiCard";
+import LatestWeekCard from "./LatestWeekCard";
 import OfficeBreakdownTable from "./OfficeBreakdownTable";
 import PoundsChart from "./PoundsChart";
 import TrendChart from "./TrendChart";
 import "./Dashboard.css";
-import { formatFullDate, groupByMonth, shiftWeeks, type Period } from "./utils";
+import { busiestWeek, formatFullDate, groupByMonth, shiftWeeks, type Period, type PeriodTotal } from "./utils";
 
 interface DashboardProps {
   fetchSummary?: (filters: DashboardFilters, signal?: AbortSignal) => Promise<DashboardSummary>;
@@ -84,7 +85,7 @@ function Dashboard({ fetchSummary = fetchDashboardSummary, onGoToUpload }: Dashb
     setFilters(next);
   };
   const comparedTo = typeof preset === "number" ? `previous ${preset} weeks` : undefined;
-  const series = summary ? (period === "month" ? groupByMonth(summary.weeks) : summary.weeks) : [];
+  const series: PeriodTotal[] = summary ? (period === "month" ? groupByMonth(summary.weeks) : summary.weeks) : [];
   const per = period === "month" ? "month" : "week";
 
   return (
@@ -186,6 +187,8 @@ function Dashboard({ fetchSummary = fetchDashboardSummary, onGoToUpload }: Dashb
             />
           </div>
 
+          <LatestWeekCard weeks={summary.weeks} />
+
           <div className="dash-grid">
             <div className="dash-card">
               <div className="card-title">Visits &amp; students served per {per}</div>
@@ -196,6 +199,13 @@ function Dashboard({ fetchSummary = fetchDashboardSummary, onGoToUpload }: Dashb
               <PoundsChart data={series} period={period} />
             </div>
           </div>
+
+          {series.some((point) => point.partial) && (
+            <p className="dash-footnote chart-partial-note">
+              * Faded bars and hollow dots are partial months: the date range covers only some of their weeks, so
+              their totals are smaller than a full month&rsquo;s.
+            </p>
+          )}
 
           {summary.offices.length > 1 && (
             <div className="dash-card">
@@ -229,12 +239,33 @@ function takeaway(summary: DashboardSummary, filters: DashboardFilters, preset: 
   if (summary.weeks.length === 0) return `No weeks match this filter for ${office}.`;
   const { visits, students_served, pounds_distributed } = summary.totals;
   const numbers = `${visits.toLocaleString()} visits served ${students_served.toLocaleString()} students and moved ${pounds_distributed.toLocaleString()} lb of food across ${office}`;
-  if (typeof preset === "number") {
-    const shortfall =
-      summary.weeks.length < preset ? `; only ${summary.weeks.length} of those weeks have data so far` : "";
-    return `In the last ${preset} weeks (${datesLabel(filters)}${shortfall}), ${numbers}.`;
-  }
-  return `${numbers}, ${windowLabel(filters, preset)}.`;
+  const lead =
+    typeof preset === "number"
+      ? `In the last ${preset} weeks (${datesLabel(filters)}${
+          summary.weeks.length < preset ? `; only ${summary.weeks.length} of those weeks have data so far` : ""
+        }), ${numbers}.`
+      : `${numbers}, ${windowLabel(filters, preset)}.`;
+  return [lead, comparison(summary, preset), busiest(summary)].filter(Boolean).join(" ");
+}
+
+/** "That is up 37% (+595 visits) from the previous 12 weeks." */
+function comparison(summary: DashboardSummary, preset: RangePreset): string {
+  const before = summary.previous_totals?.visits;
+  if (!before) return "";
+  const diff = summary.totals.visits - before;
+  const span = typeof preset === "number" ? `the previous ${preset} weeks` : "the period before";
+  if (diff === 0) return `Visits held steady compared with ${span}.`;
+  const pct = Math.round((Math.abs(diff) / before) * 100);
+  const sign = diff > 0 ? "+" : "−";
+  return `That is ${diff > 0 ? "up" : "down"} ${pct}% (${sign}${Math.abs(diff).toLocaleString()} visits) from ${span}.`;
+}
+
+/** "The busiest week was the week of Sep 14, 2026, with 312 visits (about 182 a week on average)." */
+function busiest(summary: DashboardSummary): string {
+  if (summary.weeks.length < 2) return "";
+  const top = busiestWeek(summary.weeks)!;
+  const average = Math.round(summary.totals.visits / summary.weeks.length);
+  return `The busiest week was the week of ${formatFullDate(top.week_start)}, with ${top.visits.toLocaleString()} visits (about ${average.toLocaleString()} a week on average).`;
 }
 
 export default Dashboard;

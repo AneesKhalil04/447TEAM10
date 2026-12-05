@@ -305,3 +305,39 @@
   align-items: flex-start;
   gap: 0.5rem;
 }
+
+.latest-week {
+  border-left: 5px solid var(--umbc-gold);
+}
+
+.latest-week-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin-top: 0.6rem;
+}
+
+.latest-week-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.latest-week-label {
+  font-size: 0.8rem;
+  color: var(--chart-label);
+}
+
+.latest-week-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.latest-week .kpi-delta {
+  margin-top: 0;
+}
+
+.chart-partial-note {
+  margin-top: -0.25rem;
+}

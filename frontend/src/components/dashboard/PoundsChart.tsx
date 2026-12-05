@@ -1,9 +1,8 @@
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import type { WeeklyTotal } from "../../types/dashboard";
-import { formatPeriodLabel, formatPeriodTick, type Period } from "./utils";
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { formatPeriodLabel, formatPeriodTick, pointAt, type Period, type PeriodTotal } from "./utils";
 
 interface PoundsChartProps {
-  data: WeeklyTotal[];
+  data: PeriodTotal[];
   period: Period;
 }
 
@@ -18,7 +17,7 @@ function PoundsChart({ data, period }: PoundsChartProps) {
         <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
         <XAxis
           dataKey="week_start"
-          tickFormatter={(start) => formatPeriodTick(String(start), period)}
+          tickFormatter={(start) => formatPeriodTick(String(start), period) + (pointAt(data, start)?.partial ? "*" : "")}
           stroke="var(--chart-axis)"
           tick={{ fill: "var(--chart-label)", fontSize: 12 }}
           minTickGap={24}
@@ -30,7 +29,7 @@ function PoundsChart({ data, period }: PoundsChartProps) {
           allowDecimals={false}
         />
         <Tooltip
-          labelFormatter={(label) => formatPeriodLabel(String(label), period)}
+          labelFormatter={(label) => formatPeriodLabel(String(label), period, pointAt(data, label))}
           formatter={(value) => [`${Number(value).toLocaleString()} lb`, "Pounds distributed"]}
           cursor={{ fill: "var(--umbc-gold-tint)" }}
           contentStyle={{
@@ -40,7 +39,12 @@ function PoundsChart({ data, period }: PoundsChartProps) {
             fontSize: 13,
           }}
         />
-        <Bar dataKey="pounds_distributed" name="Pounds distributed" fill="var(--series-pounds)" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="pounds_distributed" name="Pounds distributed" fill="var(--series-pounds)" radius={[4, 4, 0, 0]}>
+          {data.map((point) => (
+            // A partial month is faded so its smaller total does not read as a real drop.
+            <Cell key={point.week_start} fillOpacity={point.partial ? 0.35 : 1} />
+          ))}
+        </Bar>
       </BarChart>
     </ResponsiveContainer>
   );
