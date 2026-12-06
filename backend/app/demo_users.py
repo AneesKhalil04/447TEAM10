@@ -4,6 +4,8 @@
 
 Refuses to run unless ENABLE_TEST_TOOLS is on, so these passwords never exist on a real
 deployment. Existing demo accounts are reactivated and get their demo password back.
+The demo password is deliberately short and skips the usual length rule; real accounts
+created through the app or create_user still need at least 8 characters.
 """
 
 import sys
@@ -16,14 +18,22 @@ from app.db import SessionLocal
 from app.models import Role, StaffUser
 from app.security import hash_password
 from app.seed import seed
-from app.services.user_service import create_user
+
+DEMO_PASSWORD = "123"
 
 # username, password, role (staff accounts belong to the pilot office)
 DEMO_USERS = [
-    ("admin", "demo-admin-pass", Role.ADMIN),
-    ("staff", "demo-staff-pass", Role.STAFF),
-    ("dean", "demo-dean-pass", Role.LEADERSHIP),
+    ("admin", DEMO_PASSWORD, Role.ADMIN),
+    ("staff", DEMO_PASSWORD, Role.STAFF),
+    ("dean", DEMO_PASSWORD, Role.LEADERSHIP),
 ]
+
+# Shown on the sign-in page's demo account buttons.
+DEMO_DESCRIPTIONS = {
+    "admin": "Everything, including users and testing tools",
+    "staff": "Uploads for Retriever Essentials",
+    "dean": "Leadership: view and export the dashboard",
+}
 
 
 def ensure_demo_users(db: Session) -> list[str]:
@@ -32,14 +42,15 @@ def ensure_demo_users(db: Session) -> list[str]:
     for username, password, role in DEMO_USERS:
         user = db.scalar(select(StaffUser).where(StaffUser.username == username))
         if user is None:
-            create_user(db, username, password, role, office_id)
+            user = StaffUser(username=username, password_hash="", role=role)
+            db.add(user)
         else:
-            user.password_hash = hash_password(password)
-            user.role = role
-            user.office_id = office_id if role == Role.STAFF else None
-            user.is_active = True
             user.session_version += 1
-            db.commit()
+        user.password_hash = hash_password(password)
+        user.role = role
+        user.office_id = office_id if role == Role.STAFF else None
+        user.is_active = True
+        db.commit()
         names.append(f"{username} / {password} ({role})")
     return names
 

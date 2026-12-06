@@ -43,4 +43,26 @@ describe("LoginPage", () => {
     render(<LoginPage onSignedIn={vi.fn()} notice="Your session ended. Please sign in again." />);
     expect(screen.getByText("Your session ended. Please sign in again.")).toBeInTheDocument();
   });
+
+  it("signs in with one click on a demo account", async () => {
+    const signIn = vi.fn(() => Promise.resolve(admin));
+    const onSignedIn = vi.fn();
+    const accounts = [
+      { username: "admin", password: "123", role: "admin" as const, office: null, description: "Everything" },
+      { username: "staff", password: "123", role: "staff" as const, office: "Retriever Essentials", description: "Uploads" },
+    ];
+    render(<LoginPage onSignedIn={onSignedIn} signIn={signIn} loadDemoAccounts={() => Promise.resolve(accounts)} />);
+
+    expect(await screen.findByText("Retriever Essentials", { exact: false })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Sign in as admin (Admin)" }));
+    await vi.waitFor(() => expect(onSignedIn).toHaveBeenCalledWith(admin));
+    expect(signIn).toHaveBeenCalledWith("admin", "123");
+  });
+
+  it("shows no demo accounts when the server offers none", async () => {
+    const loadDemoAccounts = vi.fn(() => Promise.resolve([]));
+    render(<LoginPage onSignedIn={vi.fn()} loadDemoAccounts={loadDemoAccounts} />);
+    await vi.waitFor(() => expect(loadDemoAccounts).toHaveBeenCalled());
+    expect(screen.queryByText("Demo accounts")).not.toBeInTheDocument();
+  });
 });

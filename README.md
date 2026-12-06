@@ -88,15 +88,17 @@ After that, the admin adds everyone else from the **Users** tab. Roles:
 
 | Role | Can do |
 |---|---|
-| admin | Everything: upload for any office, manage accounts, see the upload audit log, use the Testing tab |
-| staff | View the dashboard and upload for their own office |
-| leadership | View the dashboard only |
+| admin | Everything: upload for any office, undo an upload, manage accounts, see the audit log, use the testing tools |
+| staff | View and export the dashboard and upload for their own office |
+| leadership | View and export the dashboard only |
+
+Everyone can change their own password from the account menu (their name, top right).
 
 Sessions last 8 hours and are kept in an httpOnly cookie. Passwords are hashed with argon2. Before hosting anywhere, set `SECRET_KEY` to a long random value and `COOKIE_SECURE=true` (and `COOKIE_SAMESITE=none` if the frontend is on a different domain).
 
-Interactive API docs are at http://localhost:8000/docs. `GET /uploads/template` returns the blank upload template.
+Interactive API docs are at http://localhost:8000/docs. `GET /uploads/template` returns the blank upload template, `GET /dashboard/export` the current dashboard view as CSV, and `GET /health` reports whether the database is reachable. Set `CORS_ORIGINS` (comma separated) when the frontend is served from somewhere other than `localhost:5173`.
 
-The local `docker-compose.yml` sets `ENABLE_TEST_TOOLS=true`, which adds a **Testing** tab (admins only) for resetting all uploaded data to the sample year or clearing it, and allows `python -m app.demo_users` to create one demo account per role with known passwords. It is off by default; never enable it in a shared or hosted deployment.
+The local `docker-compose.yml` sets `ENABLE_TEST_TOOLS=true`, which adds **Testing tools** to the admin's account menu for resetting all uploaded data to the sample year or clearing it, and allows `python -m app.demo_users` to create one demo account per role with known passwords. It is off by default; never enable it in a shared or hosted deployment.
 
 After changing a model in `backend/app/models/`, generate a migration with `alembic revision --autogenerate -m "describe the change"`, review the generated file, and commit it with the model change. `pytest` fails if the models and migrations are out of sync.
 

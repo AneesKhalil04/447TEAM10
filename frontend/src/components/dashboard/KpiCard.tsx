@@ -1,3 +1,5 @@
+import Sparkline from "./Sparkline";
+
 interface KpiCardProps {
   label: string;
   value: number;
@@ -5,6 +7,10 @@ interface KpiCardProps {
   window?: string;
   /** What the change is measured against, e.g. "previous 12 weeks". */
   comparedTo?: string;
+  /** Recent weekly values, oldest first, drawn as a sparkline. */
+  trend?: number[];
+  /** Name of the trend's span for screen readers, e.g. "last 12 weeks". */
+  trendLabel?: string;
 }
 
 const numberFormatter = new Intl.NumberFormat("en-US");
@@ -27,8 +33,19 @@ function formatDelta(
   };
 }
 
-function KpiCard({ label, value, previousValue, window, comparedTo = "prior period" }: KpiCardProps) {
+const ARROWS = { good: "▲", bad: "▼", flat: "" } as const;
+
+function KpiCard({
+  label,
+  value,
+  previousValue,
+  window,
+  comparedTo = "prior period",
+  trend = [],
+  trendLabel = "recent weeks",
+}: KpiCardProps) {
   const delta = previousValue === null ? null : formatDelta(value, previousValue, comparedTo);
+  const direction = delta?.direction ?? "flat";
 
   return (
     <div className="dash-card kpi-card">
@@ -36,9 +53,17 @@ function KpiCard({ label, value, previousValue, window, comparedTo = "prior peri
         <span className="kpi-label">{label}</span>
         {window && <span className="kpi-window">{window}</span>}
       </div>
-      <div className="kpi-value">{numberFormatter.format(value)}</div>
-      <div className={`kpi-delta ${delta?.direction ?? "flat"}`}>
-        {delta?.text ?? "no prior period to compare"}
+      <div className="kpi-main">
+        <div className="kpi-value">{numberFormatter.format(value)}</div>
+        <Sparkline values={trend} label={`${label} per week, ${trendLabel}`} />
+      </div>
+      <div className={`kpi-delta ${direction}`}>
+        {ARROWS[direction] && (
+          <span className="kpi-arrow" aria-hidden="true">
+            {ARROWS[direction]}
+          </span>
+        )}
+        <span>{delta?.text ?? "no prior period to compare"}</span>
       </div>
     </div>
   );

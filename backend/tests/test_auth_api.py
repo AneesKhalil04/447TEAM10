@@ -156,4 +156,4 @@ def test_demo_accounts_are_created_and_restored(client: TestClient, db: Session)
     staff.is_active = False
     db.commit()
     ensure_demo_users(db)
-    sign_in(client, "staff", "demo-staff-pass")
+    sign_in(client, "staff", "123")

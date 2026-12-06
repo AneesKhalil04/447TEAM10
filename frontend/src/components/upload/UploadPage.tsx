@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchDashboardSummary } from "../../api/dashboard";
-import { TEMPLATE_URL, fetchDataSources, fetchUploadHistory, uploadFile } from "../../api/uploads";
+import { TEMPLATE_URL, deleteUpload, fetchDataSources, fetchUploadHistory, uploadFile } from "../../api/uploads";
 import type { Totals } from "../../types/dashboard";
-import type { DataSource, UploadHistoryItem, UploadOutcome } from "../../types/upload";
+import type { DataSource, UploadDeleteResult, UploadHistoryItem, UploadOutcome } from "../../types/upload";
+import { useToast } from "../common/toastContext";
 import UploadChangeNote from "./UploadChangeNote";
 import UploadHistory from "./UploadHistory";
 import UploadPanel from "./UploadPanel";
@@ -10,6 +11,9 @@ import "./UploadPanel.css";
 
 interface UploadPageProps {
   onViewDashboard?: () => void;
+  /** Admins can undo an upload from the history table. */
+  canUndo?: boolean;
+  removeUpload?: (uploadBatchId: number) => Promise<UploadDeleteResult>;
   loadTotals?: () => Promise<Totals>;
   loadHistory?: (signal?: AbortSignal) => Promise<UploadHistoryItem[]>;
   loadDataSources?: (signal?: AbortSignal) => Promise<DataSource[]>;
@@ -22,6 +26,8 @@ async function allTimeTotals(): Promise<Totals> {
 
 function UploadPage({
   onViewDashboard,
+  canUndo = false,
+  removeUpload = deleteUpload,
   loadTotals = allTimeTotals,
   loadHistory = fetchUploadHistory,
   loadDataSources = fetchDataSources,
@@ -31,6 +37,7 @@ function UploadPage({
   const [change, setChange] = useState<{ before: Totals; after: Totals } | null>(null);
   const [history, setHistory] = useState<UploadHistoryItem[] | null>(null);
   const [historyError, setHistoryError] = useState<string | null>(null);
+  const notify = useToast();
 
   const refreshHistory = useCallback(
     (signal?: AbortSignal) =>
@@ -65,6 +72,18 @@ function UploadPage({
     } catch {
       setChange(null);
     }
+  };
+
+  const handleUndo = async (item: UploadHistoryItem) => {
+    const result = await removeUpload(item.upload_batch_id);
+    setChange(null);
+    notify(
+      `Removed ${result.filename} and ${result.deleted_rows} week${result.deleted_rows === 1 ? "" : "s"} of data.`,
+    );
+    void refreshHistory();
+    loadTotals()
+      .then(setTotals)
+      .catch(() => {});
   };
 
   return (
@@ -105,13 +124,16 @@ function UploadPage({
         <div className="card-title" id="history-title">
           Recent uploads
         </div>
-        <div className="card-note">Newest first. Every saved file is recorded here.</div>
+        <div className="card-note">
+          Newest first. Every saved file is recorded here.
+          {canUndo && " Undo removes a file's weeks from the dashboard and is recorded in the audit log."}
+        </div>
         {historyError && (
           <div className="dash-alert" role="alert">
             {historyError}
           </div>
         )}
-        {history && <UploadHistory items={history} />}
+        {history && <UploadHistory items={history} onUndo={canUndo ? handleUndo : undefined} />}
       </section>
     </div>
   );

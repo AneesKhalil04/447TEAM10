@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 class AuditAction(enum.StrEnum):
     UPLOAD = "upload"  # a file was saved
     REPLACE = "replace"  # a file was saved and replaced weeks from earlier uploads
+    DELETE = "delete"  # an admin removed an upload and all of its weeks
 
 
 class AuditLog(Base):

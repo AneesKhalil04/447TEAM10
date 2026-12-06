@@ -50,3 +50,9 @@ export interface UploadHistoryItem {
   /** Null for uploads made before sign-in existed, or by an account that was removed. */
   uploaded_by: string | null;
 }
+
+export interface UploadDeleteResult {
+  upload_batch_id: number;
+  filename: string;
+  deleted_rows: number;
+}

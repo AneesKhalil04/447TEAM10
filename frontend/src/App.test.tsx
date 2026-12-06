@@ -66,15 +66,48 @@ describe("App", () => {
     expect(await tabNames()).toEqual(["Dashboard"]);
   });
 
-  it("shows the Testing tab only to admins when the server has test tools on", async () => {
+  async function openAccountMenu() {
+    fireEvent.click(await screen.findByRole("button", { name: /admin-user|staff-user|leadership-user/ }));
+  }
+
+  it("keeps Testing out of the tab bar and opens it from the account menu", async () => {
     renderApp(makeUser("admin"), true);
-    fireEvent.click(await screen.findByRole("tab", { name: "Testing" }));
-    expect(screen.getByText("Testing tools")).toBeInTheDocument();
+    expect(await tabNames()).toEqual(["Dashboard", "Upload data", "Users"]);
+
+    await openAccountMenu();
+    fireEvent.click(await screen.findByRole("button", { name: /Testing tools/ }));
+    expect(screen.getByRole("heading", { name: "Testing tools" })).toBeInTheDocument();
+    expect(window.location.hash).toBe("#testing");
+    expect(screen.getAllByRole("tab").every((tab) => tab.getAttribute("aria-selected") === "false")).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: /Back to dashboard/ }));
+    expect(screen.getByRole("tab", { name: "Dashboard" })).toHaveAttribute("aria-selected", "true");
   });
 
-  it("hides the Testing tab when test tools are off", async () => {
+  it("hides Testing tools from the menu when test tools are off", async () => {
     renderApp(makeUser("admin"), false);
-    expect(await tabNames()).toEqual(["Dashboard", "Upload data", "Users"]);
+    await openAccountMenu();
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Testing tools/ })).not.toBeInTheDocument();
+  });
+
+  it("does not open Testing from the address bar for non-admins", async () => {
+    window.location.hash = "#testing";
+    renderApp(makeUser("staff"), true);
+    expect(await screen.findByRole("tab", { name: "Dashboard" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("opens the account page from the menu for every role", async () => {
+    renderApp(makeUser("leadership"));
+    await openAccountMenu();
+    fireEvent.click(screen.getByRole("button", { name: "Account & password" }));
+    expect(screen.getByRole("heading", { name: "Change password" })).toBeInTheDocument();
+    expect(window.location.hash).toBe("#account");
+  });
+
+  it("shows the UMBC logo in the header", async () => {
+    renderApp(null);
+    expect(await screen.findByRole("img", { name: "UMBC" })).toHaveAttribute("src", "/umbc-logo-dark.png");
   });
 
   it("falls back to the dashboard when the hash names a tab the role cannot use", async () => {
@@ -85,7 +118,8 @@ describe("App", () => {
 
   it("signs out", async () => {
     const { signOut } = renderApp(makeUser("admin"));
-    fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
+    await openAccountMenu();
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
     expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
     expect(signOut).toHaveBeenCalled();
   });

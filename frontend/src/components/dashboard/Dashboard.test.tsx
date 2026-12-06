@@ -135,6 +135,17 @@ describe("Dashboard", () => {
     expect(await screen.findByText("+45 (+23%) vs previous 12 weeks")).toBeInTheDocument();
   });
 
+  it("draws a sparkline per KPI and links the CSV export to the current filters", async () => {
+    const fetchSummary = vi.fn().mockResolvedValue(summary());
+    render(<Dashboard fetchSummary={fetchSummary} />);
+    expect(await screen.findByRole("img", { name: /Visits per week/ })).toBeInTheDocument();
+    expect(screen.getAllByRole("img", { name: /per week/ })).toHaveLength(3);
+
+    const link = screen.getByRole("link", { name: "Export CSV" });
+    await waitFor(() => expect(link.getAttribute("href")).toMatch(/\/dashboard\/export\?start=.*&end=/));
+    expect(screen.getByRole("button", { name: "Print" })).toBeInTheDocument();
+  });
+
   it("lists every office in the breakdown table", async () => {
     render(<Dashboard fetchSummary={vi.fn().mockResolvedValue(summary())} />);
     const table = await screen.findByRole("table");

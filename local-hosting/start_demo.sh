@@ -58,7 +58,7 @@ else
   COOKIES="$(mktemp)"
   trap 'rm -f "$COOKIES"' EXIT
   curl -sf -c "$COOKIES" -o /dev/null http://localhost:8000/auth/login \
-    -H "Content-Type: application/json" -d '{"username": "admin", "password": "demo-admin-pass"}' \
+    -H "Content-Type: application/json" -d '{"username": "admin", "password": "123"}' \
     || fail "Could not sign in as the demo admin."
   curl -sf -b "$COOKIES" -X POST http://localhost:8000/testing/reset \
     -H "Content-Type: application/json" -d '{"load_sample": true}' || fail "Reset failed."
@@ -82,9 +82,9 @@ if curl -s -o /dev/null http://localhost:5173; then
 fi
 
 printf '\nSign in with one of the demo accounts:\n'
-echo "  admin / demo-admin-pass   (everything, including Users and Testing)"
-echo "  staff / demo-staff-pass   (uploads for Retriever Essentials)"
-echo "  dean  / demo-dean-pass    (leadership: view only)"
+echo "  admin / 123   (everything, including Users and Testing)"
+echo "  staff / 123   (uploads for Retriever Essentials)"
+echo "  dean  / 123   (leadership: view only)"
 
 step "Starting the website at http://localhost:5173 (Ctrl+C to stop)"
 npm run dev -- --port 5173 --strictPort --open

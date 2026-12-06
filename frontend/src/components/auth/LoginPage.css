@@ -1,21 +1,108 @@
+/* Two halves: what the dashboard is, beside the sign-in form. Stacks on narrow screens. */
+.login-layout {
+  width: 100%;
+  max-width: 56rem;
+  margin: 2.5rem auto 0;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+.login-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 2.5rem 2.25rem;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 199, 44, 0.14), transparent 55%),
+    var(--umbc-black);
+  color: #e6e6e6;
+}
+
+.login-intro img {
+  width: 56px;
+  height: auto;
+}
+
+.login-intro h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.login-intro p {
+  margin: 0;
+  line-height: 1.55;
+  color: #cfcfcf;
+}
+
+.login-intro ul {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+}
+
+.login-intro li {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.login-intro li::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.4rem;
+  border-radius: 2px;
+  background: var(--umbc-gold);
+}
+
 .login-card {
   width: 100%;
-  max-width: 25rem;
-  margin: 2.5rem auto 0;
-  padding: 2rem;
+  padding: 2.5rem 2.25rem;
 }
 
 /* Beats the generic .dash-card border, which loads later. */
 .dash-card.login-card {
-  border-top: 6px solid var(--umbc-gold);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 0.75rem;
+}
+
+@media (max-width: 720px) {
+  .login-layout {
+    grid-template-columns: 1fr;
+    margin-top: 1rem;
+  }
+
+  .login-intro {
+    padding: 1.75rem 1.5rem;
+  }
+
+  .login-intro ul {
+    display: none;
+  }
+
+  .login-card {
+    padding: 1.75rem 1.5rem;
+  }
 }
 
 .login-card h2 {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.4rem;
 }
 
 .login-card .card-note {
@@ -64,4 +151,124 @@
   background: var(--umbc-gold-tint);
   border: 1px solid var(--umbc-gold);
   font-size: 0.9rem;
+}
+
+/* One-click demo sign-ins: shown only when the API has test tools on. */
+.demo-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.demo-accounts-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.demo-accounts-title span {
+  font-weight: 400;
+  color: var(--chart-label);
+  margin-left: 0.35rem;
+}
+
+.demo-account {
+  font: inherit;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border-line);
+  border-radius: 10px;
+  background: var(--panel-bg);
+  color: var(--umbc-black);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.12s,
+    background 0.12s;
+}
+
+.demo-account:hover:not(:disabled) {
+  border-color: var(--umbc-gold-deep);
+  background: var(--umbc-gold-tint);
+}
+
+.demo-account:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.demo-avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.demo-avatar.role-admin {
+  background: var(--umbc-black);
+  color: var(--umbc-gold);
+}
+
+.demo-avatar.role-staff {
+  background: var(--umbc-gold);
+  color: var(--umbc-black);
+}
+
+.demo-avatar.role-leadership {
+  background: #e8e8e8;
+  color: var(--umbc-black);
+}
+
+.demo-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.78rem;
+  color: var(--chart-label);
+  line-height: 1.3;
+}
+
+.demo-text strong {
+  font-size: 0.92rem;
+  color: var(--umbc-black);
+}
+
+.demo-role {
+  margin-left: 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--chart-label);
+}
+
+.demo-go {
+  color: var(--chart-label);
+  font-size: 1rem;
+}
+
+.demo-account:hover:not(:disabled) .demo-go {
+  color: var(--umbc-black);
+}
+
+.demo-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.4rem 0 -0.2rem;
+  font-size: 0.75rem;
+  color: var(--chart-label);
+}
+
+.demo-divider::before,
+.demo-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--border-line);
 }

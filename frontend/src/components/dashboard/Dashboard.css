@@ -91,10 +91,16 @@
 .dash-card {
   background: var(--panel-bg);
   border: 1px solid var(--border-line);
-  border-radius: 10px;
+  border-radius: 12px;
   box-shadow: var(--card-shadow);
   padding: 1.25rem;
   min-width: 0;
+  transition: box-shadow 0.15s;
+}
+
+.kpi-card:hover,
+.dash-grid .dash-card:hover {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.07);
 }
 
 /* KPI cards carry a gold cap, like the header band. */
@@ -120,6 +126,26 @@
 .kpi-window {
   font-size: 0.75rem;
   color: var(--chart-label);
+}
+
+.kpi-main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.kpi-sparkline {
+  flex: none;
+  width: 7.5rem;
+  height: 2.25rem;
+  margin-bottom: 0.35rem;
+  overflow: visible;
+}
+
+.kpi-arrow {
+  font-size: 0.7rem;
+  margin-right: 0.3rem;
 }
 
 .kpi-value {
@@ -302,6 +328,109 @@
 .dash-empty {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   gap: 0.5rem;
+  padding: 3rem 1.5rem;
+}
+
+.dash-empty img {
+  opacity: 0.9;
+}
+
+.dash-empty .card-title {
+  font-size: 1.2rem;
+}
+
+/* Range presets on the left, export and print on the right. */
+.dash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.dash-export {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.dash-export .reset-button {
+  background: var(--panel-bg);
+  color: var(--umbc-black);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* Gray placeholders in the page's layout while the first load runs. */
+.dash-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.skeleton-block {
+  background: linear-gradient(90deg, #ececec 0%, #f6f6f6 40%, #ececec 80%);
+  background-size: 200% 100%;
+  border-radius: 8px;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-takeaway {
+  height: 3.4rem;
+}
+
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.skeleton-line {
+  height: 0.9rem;
+}
+
+.skeleton-line.short {
+  width: 40%;
+}
+
+.skeleton-line.tall {
+  height: 2.4rem;
+  width: 55%;
+}
+
+.dash-card.skeleton-chart {
+  height: 18rem;
+  border-color: transparent;
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media print {
+  .dash-page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .dash-actions,
+  .dash-toolbar,
+  .dash-alert {
+    display: none;
+  }
+
+  .dash-card,
+  .dash-takeaway {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .dash-grid {
+    grid-template-columns: 1fr;
+  }
 }

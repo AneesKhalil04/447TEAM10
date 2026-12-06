@@ -63,7 +63,7 @@ if ($KeepData) {
     try {
         # Resetting is admin-only, so sign in as the demo admin first.
         Invoke-RestMethod -Method Post -Uri "http://localhost:8000/auth/login" -SessionVariable admin `
-            -ContentType "application/json" -Body '{"username": "admin", "password": "demo-admin-pass"}' | Out-Null
+            -ContentType "application/json" -Body '{"username": "admin", "password": "123"}' | Out-Null
         $result = Invoke-RestMethod -Method Post -Uri "http://localhost:8000/testing/reset" -WebSession $admin `
             -ContentType "application/json" -Body '{"load_sample": true}'
     } catch {
@@ -86,9 +86,9 @@ if (Get-NetTCPConnection -LocalPort 5173 -State Listen -ErrorAction SilentlyCont
 }
 
 Write-Host "`nSign in with one of the demo accounts:" -ForegroundColor Green
-Write-Host "  admin / demo-admin-pass   (everything, including Users and Testing)"
-Write-Host "  staff / demo-staff-pass   (uploads for Retriever Essentials)"
-Write-Host "  dean  / demo-dean-pass    (leadership: view only)"
+Write-Host "  admin / 123   (everything, including Users and Testing)"
+Write-Host "  staff / 123   (uploads for Retriever Essentials)"
+Write-Host "  dean  / 123   (leadership: view only)"
 
 Step "Starting the website at http://localhost:5173 (Ctrl+C to stop)"
 npm run dev -- --port 5173 --strictPort --open

@@ -8,13 +8,25 @@ from app.auth import CurrentUser
 from app.config import Settings, get_settings
 from app.db import get_db
 from app.models import StaffUser
-from app.schemas.auth import LoginRequest, UserOut
+from app.schemas.auth import LoginRequest, PasswordChange, UserOut
 from app.security import SESSION_COOKIE, create_session_token, hash_password, verify_password
+from app.services.user_service import UserError, change_own_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 # Checked against when the username is unknown, so both failures take the same time.
 _DUMMY_HASH = hash_password("not-a-real-password")
+
+
+def _set_session_cookie(response: Response, user: StaffUser, settings: Settings) -> None:
+    response.set_cookie(
+        SESSION_COOKIE,
+        create_session_token(user.id, user.session_version, settings),
+        max_age=settings.session_hours * 3600,
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite=settings.cookie_samesite,
+    )
 
 
 @router.post("/login", response_model=UserOut)
@@ -31,14 +43,7 @@ def login(
     if user is None or not password_ok or not user.is_active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Incorrect username or password.")
 
-    response.set_cookie(
-        SESSION_COOKIE,
-        create_session_token(user.id, user.session_version, settings),
-        max_age=settings.session_hours * 3600,
-        httponly=True,
-        secure=settings.cookie_secure,
-        samesite=settings.cookie_samesite,
-    )
+    _set_session_cookie(response, user, settings)
     return UserOut.from_user(user)
 
 
@@ -55,3 +60,19 @@ def logout(response: Response, settings: Annotated[Settings, Depends(get_setting
 @router.get("/me", response_model=UserOut)
 def me(user: CurrentUser) -> UserOut:
     return UserOut.from_user(user)
+
+
+@router.post("/password", status_code=status.HTTP_204_NO_CONTENT)
+def change_password(
+    body: PasswordChange,
+    response: Response,
+    user: CurrentUser,
+    db: Annotated[Session, Depends(get_db)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> None:
+    """Change your own password. Signs out your other sessions but keeps this one."""
+    try:
+        change_own_password(db, user, body.current_password, body.new_password)
+    except UserError as error:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)) from error
+    _set_session_cookie(response, user, settings)

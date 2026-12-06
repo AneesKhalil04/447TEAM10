@@ -4,8 +4,8 @@
 1. Start Docker Desktop and wait for "Engine running".
 2. From the repo folder: `powershell -ExecutionPolicy Bypass -File local-hosting\start_demo.ps1`
    (or follow [DEMO_COMMANDS.md](DEMO_COMMANDS.md) step by step). The browser opens the sign-in page at http://localhost:5173 with the 52 sample weeks loaded.
-3. Demo accounts: `admin` / `demo-admin-pass`, `staff` / `demo-staff-pass`, `dean` / `demo-dean-pass`.
-4. To start over at any point: sign in as `admin`, **Testing** tab > **Reset to sample data** > Yes.
+3. Demo accounts: `admin`, `staff` and `dean`, all with password `123`. The sign-in page lists them as one-click buttons.
+4. To start over at any point: sign in as `admin`, click **admin** (top right) > **Testing tools** > **Reset to sample data** > Yes.
    Or **Clear everything** to start empty and upload `backend/sample_data/upload_sample.csv` live first.
 
 ## 1. The problem (30 sec)
@@ -15,7 +15,7 @@ This gives them one place to upload weekly or monthly files and see the impact r
 ## 2. Signing in (1 min)
 - The site opens on **Sign in**: nothing is visible without an account.
 - Sign in as `dean` (leadership): only the **Dashboard** tab. Leadership can look but not change anything.
-- **Sign out**, sign in as `staff`: **Upload data** appears, locked to Retriever Essentials.
+- Open the account menu (your name, top right) > **Sign out**, sign in as `staff`: **Upload data** appears, locked to Retriever Essentials.
 
 ## 3. Dashboard tab (1.5 min)
 - It opens on the **last 12 uploaded weeks**. Summary: "In the last 12 weeks (Jul 20, 2026 to Oct 5, 2026), 2,184 visits served 1,436 students and moved 27,948 lb of food".
@@ -26,6 +26,8 @@ This gives them one place to upload weekly or monthly files and see the impact r
   Then switch **Weekly** to **Monthly** to show the semester pattern (dips over winter and summer breaks).
   Monthly reads best with All time; with 12 weeks the first and last months are only partly included.
 - Click **Last 12 weeks** (or **Reset filters**) to go back.
+- Each card has a small trend line of the latest weeks; the gold dot is the most recent week.
+- **Export CSV** downloads the weekly totals for exactly what is on screen; **Print** gives a clean one-page version for a meeting.
 - Only aggregated totals are shown, never individual students.
 
 ## 4. Upload data tab, as `staff` (2.5 min)
@@ -43,10 +45,12 @@ The gold note after each upload shows **all-time** totals; the dashboard cards s
 - The **By** column in Recent uploads shows `staff` uploaded each file.
 
 ## 5. Users tab, as `admin` (1 min)
-- **Sign out**, sign in as `admin`: **Users** and **Testing** tabs appear.
+- **Sign out**, sign in as `admin`: the **Users** tab appears. Testing tools stay out of the way in the account menu.
 - **Add an account**: create a staff user with a temporary password; admins hand out accounts, there is no public sign-up.
 - **Reset password** or **Deactivate** on a row: that person is signed out right away.
 - **Upload activity**: the audit log shows `staff` uploaded and replaced weeks, with the files involved.
+- Optional: on **Upload data**, admins can **Undo** a file in Recent uploads. Its weeks leave the dashboard and the audit log records "Removed upload".
+- Account menu > **Account & password**: anyone can change their own password; their other devices are signed out.
 
 ## 6. Wrap-up (30 sec)
 - Stack: React + TypeScript, FastAPI, PostgreSQL, Docker; automated tests in CI.
