@@ -11,20 +11,11 @@ from app import models  # noqa: F401  (registers every table on Base.metadata)
 from app.db import Base, get_db
 from app.main import app
 from app.models import Role
-from app.services.login_limiter import login_limiter
 from app.services.user_service import create_user
 
 
 def _enable_sqlite_foreign_keys(dbapi_connection, _record) -> None:
     dbapi_connection.execute("PRAGMA foreign_keys=ON")
-
-
-@pytest.fixture(autouse=True)
-def _fresh_login_limiter() -> Iterator[None]:
-    """Failed sign-ins in one test must not lock out accounts in the next."""
-    login_limiter.reset()
-    yield
-    login_limiter.reset()
 
 
 @pytest.fixture

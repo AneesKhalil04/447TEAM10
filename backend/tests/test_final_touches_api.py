@@ -1,4 +1,4 @@
-"""Change password, sign-in lockout, undoing an upload, and the dashboard CSV export."""
+"""Change password, undoing an upload, and the dashboard CSV export."""
 
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
@@ -88,39 +88,6 @@ def test_change_password_needs_a_session(client: TestClient) -> None:
         "/auth/password", json={"current_password": "x", "new_password": "long-enough"}
     )
     assert response.status_code == 401
-
-
-# Sign-in lockout
-
-
-def test_repeated_failures_lock_the_username(client: TestClient, db: Session) -> None:
-    make_user(db, "lead", "leadership")
-    for _ in range(5):
-        response = client.post("/auth/login", json={"username": "lead", "password": "nope-nope"})
-        assert response.status_code == 401
-
-    locked = client.post("/auth/login", json={"username": "lead", "password": TEST_PASSWORD})
-    assert locked.status_code == 429
-    assert "Try again" in locked.json()["detail"]
-    assert int(locked.headers["Retry-After"]) > 0
-
-
-def test_a_successful_sign_in_clears_earlier_failures(client: TestClient, db: Session) -> None:
-    make_user(db, "lead", "leadership")
-    for _ in range(4):
-        client.post("/auth/login", json={"username": "lead", "password": "nope-nope"})
-    sign_in(client, "lead")
-    for _ in range(4):
-        response = client.post("/auth/login", json={"username": "lead", "password": "nope-nope"})
-        assert response.status_code == 401
-
-
-def test_lockout_is_per_username(client: TestClient, db: Session) -> None:
-    make_user(db, "lead", "leadership")
-    make_user(db, "other", "leadership")
-    for _ in range(5):
-        client.post("/auth/login", json={"username": "lead", "password": "nope-nope"})
-    sign_in(client, "other")
 
 
 # Undo an upload

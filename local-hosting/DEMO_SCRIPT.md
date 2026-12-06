@@ -16,7 +16,6 @@ This gives them one place to upload weekly or monthly files and see the impact r
 - The site opens on **Sign in**: nothing is visible without an account.
 - Sign in as `dean` (leadership): only the **Dashboard** tab. Leadership can look but not change anything.
 - Open the account menu (your name, top right) > **Sign out**, sign in as `staff`: **Upload data** appears, locked to Retriever Essentials.
-- Five wrong passwords in a row lock that username for 15 minutes (brute-force protection).
 
 ## 3. Dashboard tab (1.5 min)
 - It opens on the **last 12 uploaded weeks**. Summary: "In the last 12 weeks (Jul 20, 2026 to Oct 5, 2026), 2,184 visits served 1,436 students and moved 27,948 lb of food".

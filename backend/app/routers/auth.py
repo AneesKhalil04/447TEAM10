@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -10,7 +10,6 @@ from app.db import get_db
 from app.models import StaffUser
 from app.schemas.auth import LoginRequest, PasswordChange, UserOut
 from app.security import SESSION_COOKIE, create_session_token, hash_password, verify_password
-from app.services.login_limiter import login_limiter
 from app.services.user_service import UserError, change_own_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -30,38 +29,20 @@ def _set_session_cookie(response: Response, user: StaffUser, settings: Settings)
     )
 
 
-@router.post(
-    "/login",
-    response_model=UserOut,
-    responses={429: {"description": "Too many failed attempts; try again later"}},
-)
+@router.post("/login", response_model=UserOut)
 def login(
     credentials: LoginRequest,
-    request: Request,
     response: Response,
     db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> UserOut:
     """Check a username and password and start an 8-hour session cookie."""
     username = credentials.username.strip().lower()
-    address = request.client.host if request.client else "unknown"
-    window = settings.login_lockout_minutes * 60
-    wait = login_limiter.retry_after(username, address, settings.login_max_failures, window)
-    if wait:
-        minutes = -(-wait // 60)
-        raise HTTPException(
-            status.HTTP_429_TOO_MANY_REQUESTS,
-            f"Too many failed sign-in attempts. Try again in {minutes} minute(s).",
-            headers={"Retry-After": str(wait)},
-        )
-
     user = db.scalar(select(StaffUser).where(StaffUser.username == username))
     password_ok = verify_password(user.password_hash if user else _DUMMY_HASH, credentials.password)
     if user is None or not password_ok or not user.is_active:
-        login_limiter.record_failure(username, address, window)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Incorrect username or password.")
 
-    login_limiter.clear(username, address)
     _set_session_cookie(response, user, settings)
     return UserOut.from_user(user)
 

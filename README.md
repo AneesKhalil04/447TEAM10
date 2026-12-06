@@ -92,7 +92,7 @@ After that, the admin adds everyone else from the **Users** tab. Roles:
 | staff | View and export the dashboard and upload for their own office |
 | leadership | View and export the dashboard only |
 
-Everyone can change their own password from the account menu (their name, top right). Five failed sign-ins for the same username from the same address lock it for 15 minutes (`LOGIN_MAX_FAILURES`, `LOGIN_LOCKOUT_MINUTES`).
+Everyone can change their own password from the account menu (their name, top right).
 
 Sessions last 8 hours and are kept in an httpOnly cookie. Passwords are hashed with argon2. Before hosting anywhere, set `SECRET_KEY` to a long random value and `COOKIE_SECURE=true` (and `COOKIE_SAMESITE=none` if the frontend is on a different domain).
 

@@ -19,9 +19,6 @@ class Settings(BaseSettings):
     enable_test_tools: bool = False
     # Browser origins allowed to call the API with the session cookie, comma separated.
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
-    # Failed sign-ins allowed per username and address before a short lockout.
-    login_max_failures: int = 5
-    login_lockout_minutes: int = 15
 
     @property
     def cors_origin_list(self) -> list[str]:
