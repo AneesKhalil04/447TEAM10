@@ -4,6 +4,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
+from app.demo_users import ensure_demo_users
 from app.main import app
 from app.models import ServiceUsage, UploadBatch
 from app.seed import seed
@@ -67,3 +68,29 @@ def test_the_sample_upload_is_credited_to_the_admin(client: TestClient, tools_en
     assert client.post("/testing/reset", json={"load_sample": True}).status_code == 200
     assert client.get("/uploads").json()[0]["uploaded_by"] == "admin"
     assert client.get("/audit-log").json()[0]["filename"] == "upload_sample.csv"
+
+
+def test_demo_accounts_are_hidden_when_test_tools_are_off(client: TestClient, db: Session) -> None:
+    ensure_demo_users(db)
+    client.post("/auth/logout")
+    response = client.get("/testing/demo-accounts")
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+@pytest.mark.usefixtures("tools_enabled")
+def test_demo_accounts_are_listed_for_one_click_sign_in(client: TestClient, db: Session) -> None:
+    ensure_demo_users(db)
+    client.post("/auth/logout")  # the sign-in page asks before anyone is signed in
+
+    accounts = client.get("/testing/demo-accounts").json()
+    assert [(a["username"], a["role"], a["office"]) for a in accounts] == [
+        ("admin", "admin", None),
+        ("staff", "staff", "Retriever Essentials"),
+        ("dean", "leadership", None),
+    ]
+    for account in accounts:
+        response = client.post(
+            "/auth/login", json={"username": account["username"], "password": account["password"]}
+        )
+        assert response.status_code == 200

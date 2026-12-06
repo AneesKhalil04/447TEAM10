@@ -4,7 +4,7 @@
 1. Start Docker Desktop and wait for "Engine running".
 2. From the repo folder: `powershell -ExecutionPolicy Bypass -File local-hosting\start_demo.ps1`
    (or follow [DEMO_COMMANDS.md](DEMO_COMMANDS.md) step by step). The browser opens the sign-in page at http://localhost:5173 with the 52 sample weeks loaded.
-3. Demo accounts: `admin` / `demo-admin-pass`, `staff` / `demo-staff-pass`, `dean` / `demo-dean-pass`.
+3. Demo accounts: `admin`, `staff` and `dean`, all with password `123`. The sign-in page lists them as one-click buttons.
 4. To start over at any point: sign in as `admin`, click **admin** (top right) > **Testing tools** > **Reset to sample data** > Yes.
    Or **Clear everything** to start empty and upload `backend/sample_data/upload_sample.csv` live first.
 

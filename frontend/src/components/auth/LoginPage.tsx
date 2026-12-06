@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { login } from "../../api/auth";
-import type { User } from "../../types/auth";
+import type { DemoAccount } from "../../api/testing";
+import { ROLE_LABELS, type User } from "../../types/auth";
 import "./LoginPage.css";
 
 interface LoginPageProps {
@@ -8,25 +9,42 @@ interface LoginPageProps {
   signIn?: (username: string, password: string) => Promise<User>;
   /** Shown above the form, e.g. after a session runs out. */
   notice?: string | null;
+  /** Demo accounts to offer as one-click sign-ins; only returned when the API has test tools on. */
+  loadDemoAccounts?: (signal?: AbortSignal) => Promise<DemoAccount[]>;
 }
 
-function LoginPage({ onSignedIn, signIn = login, notice }: LoginPageProps) {
+const noDemoAccounts = () => Promise.resolve([]);
+
+function LoginPage({ onSignedIn, signIn = login, notice, loadDemoAccounts = noDemoAccounts }: LoginPageProps) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [demoAccounts, setDemoAccounts] = useState<DemoAccount[]>([]);
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  useEffect(() => {
+    const controller = new AbortController();
+    loadDemoAccounts(controller.signal)
+      .then(setDemoAccounts)
+      .catch(() => setDemoAccounts([]));
+    return () => controller.abort();
+  }, [loadDemoAccounts]);
+
+  const attempt = async (name: string, secret: string) => {
     setBusy(true);
     setError(null);
     try {
-      onSignedIn(await signIn(username, password));
+      onSignedIn(await signIn(name, secret));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Something went wrong.");
       setPassword("");
       setBusy(false);
     }
+  };
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void attempt(username, password);
   };
 
   return (
@@ -53,7 +71,44 @@ function LoginPage({ onSignedIn, signIn = login, notice }: LoginPageProps) {
             {error}
           </div>
         )}
-        <form className="login-form" onSubmit={(event) => void submit(event)}>
+        {demoAccounts.length > 0 && (
+          <div className="demo-accounts" role="group" aria-labelledby="demo-accounts-title">
+            <div className="demo-accounts-title" id="demo-accounts-title">
+              Demo accounts <span>one click to sign in</span>
+            </div>
+            {demoAccounts.map((account) => (
+              <button
+                key={account.username}
+                type="button"
+                className="demo-account"
+                disabled={busy}
+                aria-label={`Sign in as ${account.username} (${ROLE_LABELS[account.role]})`}
+                onClick={() => void attempt(account.username, account.password)}
+              >
+                <span className={`demo-avatar role-${account.role}`} aria-hidden="true">
+                  {account.username.slice(0, 2).toUpperCase()}
+                </span>
+                <span className="demo-text">
+                  <strong>
+                    {account.username}
+                    <span className="demo-role">
+                      {ROLE_LABELS[account.role]}
+                      {account.office ? ` · ${account.office}` : ""}
+                    </span>
+                  </strong>
+                  <span>{account.description}</span>
+                </span>
+                <span className="demo-go" aria-hidden="true">
+                  &rarr;
+                </span>
+              </button>
+            ))}
+            <div className="demo-divider">
+              <span>or sign in with a password</span>
+            </div>
+          </div>
+        )}
+        <form className="login-form" onSubmit={submit}>
           <label htmlFor="login-username">Username</label>
           <input
             id="login-username"

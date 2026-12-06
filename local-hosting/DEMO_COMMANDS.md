@@ -58,9 +58,9 @@ docker compose exec -T backend python -m app.demo_users
 
 | Username | Password | Role | Sees |
 |---|---|---|---|
-| `admin` | `demo-admin-pass` | Admin | Dashboard, Upload data, Users, Testing |
-| `staff` | `demo-staff-pass` | Staff (Retriever Essentials) | Dashboard, Upload data |
-| `dean` | `demo-dean-pass` | Leadership | Dashboard only |
+| `admin` | `123` | Admin | Dashboard, Upload data, Users, Testing |
+| `staff` | `123` | Staff (Retriever Essentials) | Dashboard, Upload data |
+| `dean` | `123` | Leadership | Dashboard only |
 
 These only work because the local `docker-compose.yml` turns on `ENABLE_TEST_TOOLS`.
 
@@ -69,7 +69,7 @@ These only work because the local `docker-compose.yml` turns on `ENABLE_TEST_TOO
 This deletes everything uploaded and loads the 52 sample weeks (Oct 13, 2025 to Oct 5, 2026). Resetting is admin-only, so sign in as `admin` first.
 
 ```powershell
-Invoke-RestMethod -Method Post -Uri http://localhost:8000/auth/login -SessionVariable admin -ContentType "application/json" -Body '{"username": "admin", "password": "demo-admin-pass"}'
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/auth/login -SessionVariable admin -ContentType "application/json" -Body '{"username": "admin", "password": "123"}'
 Invoke-RestMethod -Method Post -Uri http://localhost:8000/testing/reset -WebSession $admin -ContentType "application/json" -Body '{"load_sample": true}'
 ```
 
@@ -78,7 +78,7 @@ Expected: `loaded_rows : 52`.
 Git Bash / macOS:
 
 ```bash
-curl -c cookies.txt -H "Content-Type: application/json" -d '{"username": "admin", "password": "demo-admin-pass"}' http://localhost:8000/auth/login
+curl -c cookies.txt -H "Content-Type: application/json" -d '{"username": "admin", "password": "123"}' http://localhost:8000/auth/login
 curl -b cookies.txt -X POST http://localhost:8000/testing/reset -H "Content-Type: application/json" -d '{"load_sample": true}'
 ```
 

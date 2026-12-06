@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { fetchCurrentUser, logout } from "./api/auth";
 import { SESSION_EXPIRED_EVENT } from "./api/client";
-import { fetchTestToolsEnabled } from "./api/testing";
+import { fetchDemoAccounts, fetchTestToolsEnabled, type DemoAccount } from "./api/testing";
 import AccountPage from "./components/account/AccountPage";
 import LoginPage from "./components/auth/LoginPage";
 import AccountMenu from "./components/common/AccountMenu";
@@ -23,6 +23,7 @@ const MENU_PAGES: { id: Tab; title: string }[] = [
 interface AppProps {
   loadCurrentUser?: () => Promise<User | null>;
   loadTestToolsEnabled?: () => Promise<boolean>;
+  loadDemoAccounts?: (signal?: AbortSignal) => Promise<DemoAccount[]>;
   signOut?: () => Promise<void>;
 }
 
@@ -35,6 +36,7 @@ function tabFromHash(): Tab {
 function App({
   loadCurrentUser = fetchCurrentUser,
   loadTestToolsEnabled = fetchTestToolsEnabled,
+  loadDemoAccounts = fetchDemoAccounts,
   signOut = logout,
 }: AppProps) {
   // undefined while the first session check is in flight, null when signed out.
@@ -140,6 +142,7 @@ function App({
     return page(
       <LoginPage
         notice={notice}
+        loadDemoAccounts={loadDemoAccounts}
         onSignedIn={(signedIn) => {
           setNotice(null);
           setUser(signedIn);

@@ -41,8 +41,8 @@ Both scripts start the containers, wait for the API, create the demo accounts, r
 
 | Username | Password | Role | Sees |
 |---|---|---|---|
-| `admin` | `demo-admin-pass` | Admin | Dashboard, Upload data, Users, Testing |
-| `staff` | `demo-staff-pass` | Staff (Retriever Essentials) | Dashboard, Upload data |
-| `dean` | `demo-dean-pass` | Leadership | Dashboard only |
+| `admin` | `123` | Admin | Dashboard, Upload data, Users, Testing |
+| `staff` | `123` | Staff (Retriever Essentials) | Dashboard, Upload data |
+| `dean` | `123` | Leadership | Dashboard only |
 
 They exist only on a local machine with `ENABLE_TEST_TOOLS` on. Press Ctrl+C in that window to stop the website; the containers keep running until `docker compose down`.
