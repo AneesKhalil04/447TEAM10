@@ -28,18 +28,17 @@
   gap: 0.9rem;
 }
 
-.brand-mark {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 10px;
-  background: var(--umbc-gold);
-  color: var(--umbc-black);
-  font-weight: 800;
-  font-size: 1.1rem;
-  letter-spacing: 0.02em;
+.brand-logo {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+
+.brand-divider {
+  align-self: stretch;
+  width: 1px;
+  margin: 0.15rem 0.1rem;
+  background: #444444;
 }
 
 .dash-eyebrow {
@@ -58,33 +57,150 @@
   letter-spacing: -0.01em;
 }
 
-.user-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.85rem;
-  color: #cfcfcf;
+/* Account menu: the signed-in user's name opens settings, testing tools and sign out. */
+.account-menu {
+  position: relative;
 }
 
-.user-bar strong {
-  color: #ffffff;
-}
-
-.header-button {
+.account-button {
   font: inherit;
-  font-weight: 600;
-  padding: 0.4rem 0.9rem;
-  border: 1px solid #555555;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.35rem 0.75rem 0.35rem 0.35rem;
+  border: 1px solid #3a3a3a;
+  border-radius: 999px;
+  background: #262626;
+  color: #ffffff;
+  cursor: pointer;
+  text-align: left;
+}
+
+.account-button:hover,
+.account-button[aria-expanded="true"] {
+  border-color: var(--umbc-gold);
+}
+
+.account-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--umbc-gold);
+  color: var(--umbc-black);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.account-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+.account-text span {
+  color: #bdbdbd;
+  font-size: 0.75rem;
+}
+
+.account-caret {
+  color: #bdbdbd;
+  font-size: 0.75rem;
+}
+
+.account-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.4rem);
+  z-index: 20;
+  min-width: 14rem;
+  padding: 0.35rem;
+  border: 1px solid var(--border-line);
+  border-radius: 10px;
+  background: var(--panel-bg);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+.account-dropdown button {
+  font: inherit;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #ffffff;
+  color: var(--umbc-black);
+  text-align: left;
   cursor: pointer;
 }
 
-.header-button:hover {
-  border-color: var(--umbc-gold);
-  color: var(--umbc-gold);
+.account-dropdown button:hover,
+.account-dropdown button:focus-visible {
+  background: var(--umbc-gold-tint);
+}
+
+.account-dropdown hr {
+  margin: 0.3rem 0.25rem;
+  border: 0;
+  border-top: 1px solid var(--border-line);
+}
+
+.account-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--page-bg);
+  color: var(--chart-label);
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 30;
+  padding: 0.5rem 0.9rem;
+  border-radius: 6px;
+  background: var(--umbc-gold);
+  color: var(--umbc-black);
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.page-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.page-heading h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+}
+
+.back-link {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--chart-label);
+  cursor: pointer;
+}
+
+.back-link:hover {
+  color: var(--umbc-black);
+  text-decoration: underline;
 }
 
 /* Section tabs sit along the bottom of the header band. */
@@ -130,11 +246,12 @@
   background: var(--umbc-black);
   color: #a8a8a8;
   font-size: 0.78rem;
-  padding: 1rem;
+  padding: 1.1rem 1rem;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: 0.35rem 1.5rem;
+  gap: 0.5rem 1.5rem;
   border-top: 3px solid var(--umbc-gold);
 }
 
@@ -143,9 +260,39 @@
     font-size: 1.2rem;
   }
 
-  .brand-mark {
-    width: 38px;
-    height: 38px;
-    font-size: 0.95rem;
+  .brand-logo {
+    height: 30px;
+  }
+
+  .account-text {
+    display: none;
+  }
+}
+
+/* Printing the dashboard for a meeting: keep the header title, drop controls and chrome. */
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  .site-header {
+    background: #ffffff;
+    color: var(--umbc-black);
+    border-bottom: 3px solid var(--umbc-black);
+  }
+
+  .brand-logo {
+    content: url("/umbc-logo.png");
+  }
+
+  .dash-eyebrow {
+    color: var(--umbc-black);
+  }
+
+  .account-menu,
+  .app-tabs,
+  .skip-link,
+  .site-footer {
+    display: none;
   }
 }

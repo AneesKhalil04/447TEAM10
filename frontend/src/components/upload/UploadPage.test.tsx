@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { UploadHistoryItem } from "../../types/upload";
+import { ToastProvider } from "../common/Toast";
 import UploadPage from "./UploadPage";
 
 const source = { id: 1, name: "Weekly service usage", office_id: 1, office: "Retriever Essentials" };
@@ -84,5 +85,62 @@ describe("UploadPage", () => {
     expect(await screen.findByRole("cell", { name: "october.csv" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "View dashboard" }));
     expect(onViewDashboard).toHaveBeenCalled();
+  });
+
+  it("hides Undo unless the page allows it", async () => {
+    render(
+      <UploadPage
+        loadTotals={() => Promise.resolve({ visits: 1, students_served: 1, pounds_distributed: 1 })}
+        loadHistory={() => Promise.resolve([secondUpload])}
+        loadDataSources={() => Promise.resolve([source])}
+        sendFile={vi.fn()}
+      />,
+    );
+    expect(await screen.findByText("october.csv")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Undo upload/ })).not.toBeInTheDocument();
+  });
+
+  it("lets an admin undo an upload after confirming", async () => {
+    const removeUpload = vi.fn(() =>
+      Promise.resolve({ upload_batch_id: 2, filename: "october.csv", deleted_rows: 3 }),
+    );
+    const loadHistory = vi.fn().mockResolvedValueOnce([secondUpload, firstUpload]).mockResolvedValue([firstUpload]);
+    render(
+      <ToastProvider>
+        <UploadPage
+          canUndo
+          removeUpload={removeUpload}
+          loadTotals={() => Promise.resolve({ visits: 1, students_served: 1, pounds_distributed: 1 })}
+          loadHistory={loadHistory}
+          loadDataSources={() => Promise.resolve([source])}
+          sendFile={vi.fn()}
+        />
+      </ToastProvider>,
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Undo upload october.csv" }));
+    expect(screen.getByText("Remove 3 weeks from the dashboard?")).toBeInTheDocument();
+    expect(removeUpload).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    expect(await screen.findByText("Removed october.csv and 3 weeks of data.")).toBeInTheDocument();
+    expect(removeUpload).toHaveBeenCalledWith(2);
+    await waitFor(() => expect(screen.queryByText("october.csv")).not.toBeInTheDocument());
+  });
+
+  it("shows why an undo failed", async () => {
+    render(
+      <UploadPage
+        canUndo
+        removeUpload={() => Promise.reject(new Error("Your account cannot do this."))}
+        loadTotals={() => Promise.resolve({ visits: 1, students_served: 1, pounds_distributed: 1 })}
+        loadHistory={() => Promise.resolve([secondUpload])}
+        loadDataSources={() => Promise.resolve([source])}
+        sendFile={vi.fn()}
+      />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Undo upload october.csv" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    expect(await screen.findByText("Your account cannot do this.")).toBeInTheDocument();
   });
 });

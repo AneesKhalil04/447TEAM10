@@ -12,6 +12,12 @@ function weeks({ details }: AuditEntry): string {
   return `${count} (${formatWeekRange(first_week, last_week)})`;
 }
 
+const ACTION_LABELS: Record<AuditEntry["action"], string> = {
+  upload: "Uploaded",
+  replace: "Uploaded and replaced earlier weeks",
+  delete: "Removed upload",
+};
+
 function AuditLogTable({ entries }: AuditLogTableProps) {
   if (entries.length === 0) {
     return <p className="chart-empty">No uploads have been recorded yet.</p>;
@@ -37,7 +43,7 @@ function AuditLogTable({ entries }: AuditLogTableProps) {
               </td>
               <td>{entry.username}</td>
               <td>
-                {entry.action === "replace" ? "Uploaded and replaced earlier weeks" : "Uploaded"}: {weeks(entry)}
+                {ACTION_LABELS[entry.action]}: {weeks(entry)}
                 {entry.details.replaced_files && entry.details.replaced_files.length > 0 && (
                   <div className="muted">Replaced weeks from {entry.details.replaced_files.join(", ")}</div>
                 )}

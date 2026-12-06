@@ -21,12 +21,17 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
   return response;
 }
 
-async function readJson<T>(response: Response): Promise<T> {
+/** Throw an Error carrying the server's message when the response is not a success. */
+export async function throwIfFailed(response: Response): Promise<void> {
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     const detail = body?.detail ?? body?.message;
     throw new Error(typeof detail === "string" ? detail : `Request failed (${response.status}).`);
   }
+}
+
+async function readJson<T>(response: Response): Promise<T> {
+  await throwIfFailed(response);
   return (await response.json()) as T;
 }
 
@@ -36,7 +41,7 @@ export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T>
 }
 
 /** Send a JSON body and read the JSON reply, with the same error handling as getJson. */
-export async function sendJson<T>(method: "POST" | "PATCH", path: string, body: unknown): Promise<T> {
+export async function sendJson<T>(method: "POST" | "PATCH" | "DELETE", path: string, body: unknown): Promise<T> {
   const response = await apiFetch(path, {
     method,
     headers: { "Content-Type": "application/json" },

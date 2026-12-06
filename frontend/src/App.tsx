@@ -2,15 +2,23 @@ import { useEffect, useState, type ReactNode } from "react";
 import { fetchCurrentUser, logout } from "./api/auth";
 import { SESSION_EXPIRED_EVENT } from "./api/client";
 import { fetchTestToolsEnabled } from "./api/testing";
+import AccountPage from "./components/account/AccountPage";
 import LoginPage from "./components/auth/LoginPage";
+import AccountMenu from "./components/common/AccountMenu";
+import { ToastProvider } from "./components/common/Toast";
 import Dashboard from "./components/dashboard/Dashboard";
 import TestingPage from "./components/testing/TestingPage";
 import UploadPage from "./components/upload/UploadPage";
 import UsersPage from "./components/users/UsersPage";
-import { ROLE_LABELS, type User } from "./types/auth";
+import type { User } from "./types/auth";
 import "./App.css";
 
-type Tab = "dashboard" | "upload" | "users" | "testing";
+/** Sections in the tab bar, plus pages reached from the account menu. */
+type Tab = "dashboard" | "upload" | "users" | "account" | "testing";
+const MENU_PAGES: { id: Tab; title: string }[] = [
+  { id: "account", title: "Account & password" },
+  { id: "testing", title: "Testing tools" },
+];
 
 interface AppProps {
   loadCurrentUser?: () => Promise<User | null>;
@@ -21,7 +29,7 @@ interface AppProps {
 // The tab lives in the URL hash so a page refresh stays on the same tab.
 function tabFromHash(): Tab {
   const hash = window.location.hash.slice(1);
-  return hash === "upload" || hash === "users" || hash === "testing" ? hash : "dashboard";
+  return hash === "upload" || hash === "users" || hash === "account" || hash === "testing" ? hash : "dashboard";
 }
 
 function App({
@@ -81,40 +89,47 @@ function App({
   };
 
   const userBar = user && (
-    <div className="user-bar">
-      <span>
-        Signed in as <strong>{user.username}</strong> ({ROLE_LABELS[user.role]}
-        {user.office ? `, ${user.office}` : ""})
-      </span>
-      <button type="button" className="header-button" onClick={() => void handleSignOut()}>
-        Sign out
-      </button>
-    </div>
+    <AccountMenu
+      user={user}
+      showTestingTools={testTools}
+      onOpenAccount={() => open("account")}
+      onOpenTesting={() => open("testing")}
+      onSignOut={() => void handleSignOut()}
+    />
   );
 
   // The black UMBC header band, a centered content column, and a footer band.
   const page = (content: ReactNode, nav?: ReactNode) => (
-    <div className="app-shell">
-      <header className="site-header">
-        <div className="site-header-inner">
-          <div className="brand">
-            <span className="brand-mark" aria-hidden="true">
-              RE
-            </span>
-            <div>
-              <p className="dash-eyebrow">UMBC &middot; Dean of Students &middot; Basic Needs Impact</p>
-              <h1>Retriever Essentials Impact Dashboard</h1>
+    <ToastProvider>
+      <div className="app-shell">
+        <a className="skip-link" href="#main-content">
+          Skip to content
+        </a>
+        <header className="site-header">
+          <div className="site-header-inner">
+            <div className="brand">
+              <img className="brand-logo" src="/umbc-logo-dark.png" alt="UMBC" width={174} height={40} />
+              <span className="brand-divider" aria-hidden="true" />
+              <div>
+                <p className="dash-eyebrow">Dean of Students &middot; Basic Needs</p>
+                <h1>Retriever Essentials Impact Dashboard</h1>
+              </div>
             </div>
+            {userBar}
           </div>
-          {userBar}
-        </div>
-        {nav}
-      </header>
-      <main className="dash-page">{content}</main>
-      <footer className="site-footer">
-        Retriever Essentials &middot; Dean of Students Office &middot; UMBC
-      </footer>
-    </div>
+          {nav}
+        </header>
+        <main className="dash-page" id="main-content">
+          {content}
+        </main>
+        <footer className="site-footer">
+          <img src="/umbc-shield.png" alt="" width={28} height={28} />
+          <span>Retriever Essentials &middot; Dean of Students Office</span>
+          <span>University of Maryland, Baltimore County</span>
+          <span>Aggregated data only &middot; no individual student records</span>
+        </footer>
+      </div>
+    </ToastProvider>
   );
 
   if (user === undefined) {
@@ -138,9 +153,12 @@ function App({
     { id: "dashboard", label: "Dashboard" },
     ...(canUpload ? [{ id: "upload" as const, label: "Upload data" }] : []),
     ...(isAdmin ? [{ id: "users" as const, label: "Users" }] : []),
-    ...(testTools ? [{ id: "testing" as const, label: "Testing" }] : []),
   ];
-  const current = tabs.some(({ id }) => id === tab) ? tab : "dashboard";
+  // Account and Testing open from the account menu, so they never take space in the tab bar.
+  const menuPages = MENU_PAGES.filter(({ id }) => id === "account" || (id === "testing" && testTools));
+  const current =
+    tabs.some(({ id }) => id === tab) || menuPages.some(({ id }) => id === tab) ? tab : "dashboard";
+  const menuPage = menuPages.find(({ id }) => id === current);
 
   const nav = (
     <nav className="app-tabs" role="tablist" aria-label="Sections">
@@ -160,12 +178,27 @@ function App({
     </nav>
   );
 
+  if (menuPage) {
+    return page(
+      <section className="app-panel" aria-labelledby="menu-page-title">
+        <div className="page-heading">
+          <button type="button" className="back-link" onClick={() => open("dashboard")}>
+            &larr; Back to dashboard
+          </button>
+          <h2 id="menu-page-title">{menuPage.title}</h2>
+        </div>
+        {current === "account" && <AccountPage user={user} />}
+        {current === "testing" && <TestingPage />}
+      </section>,
+      nav,
+    );
+  }
+
   return page(
     <div role="tabpanel" id={`panel-${current}`} aria-labelledby={`tab-${current}`} className="app-panel">
       {current === "dashboard" && <Dashboard onGoToUpload={canUpload ? () => open("upload") : undefined} />}
-      {current === "upload" && <UploadPage onViewDashboard={() => open("dashboard")} />}
+      {current === "upload" && <UploadPage onViewDashboard={() => open("dashboard")} canUndo={isAdmin} />}
       {current === "users" && <UsersPage currentUserId={user.id} />}
-      {current === "testing" && <TestingPage />}
     </div>,
     nav,
   );

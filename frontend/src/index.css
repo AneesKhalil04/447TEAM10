@@ -21,6 +21,10 @@
   --series-students: #2370cd;
   --series-pounds: var(--umbc-black);
 
+  /* KPI sparklines: history recedes, the latest week carries the accent. */
+  --sparkline-line: #a3a3a3;
+  --sparkline-accent: var(--series-visits);
+
   --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
@@ -30,7 +34,8 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  line-height: 1.45;
   color: var(--umbc-black);
   background: var(--page-bg);
   -webkit-font-smoothing: antialiased;
@@ -60,4 +65,26 @@ input[type="file"]::file-selector-button {
 
 input[type="file"]::file-selector-button:hover {
   background: var(--umbc-gold-tint);
+}
+
+/* Read by screen readers, invisible on screen. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

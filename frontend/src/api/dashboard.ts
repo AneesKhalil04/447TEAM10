@@ -1,5 +1,5 @@
 import type { DashboardSummary } from "../types/dashboard";
-import { getJson } from "./client";
+import { API_URL, getJson } from "./client";
 
 export interface DashboardFilters {
   officeId: number | null;
@@ -7,11 +7,20 @@ export interface DashboardFilters {
   end: string | null;
 }
 
-export function fetchDashboardSummary(filters: DashboardFilters, signal?: AbortSignal): Promise<DashboardSummary> {
+function filterQuery(filters: DashboardFilters): string {
   const params = new URLSearchParams();
   if (filters.officeId !== null) params.set("office_id", String(filters.officeId));
   if (filters.start) params.set("start", filters.start);
   if (filters.end) params.set("end", filters.end);
   const query = params.toString();
-  return getJson<DashboardSummary>(`/dashboard/summary${query ? `?${query}` : ""}`, signal);
+  return query ? `?${query}` : "";
+}
+
+export function fetchDashboardSummary(filters: DashboardFilters, signal?: AbortSignal): Promise<DashboardSummary> {
+  return getJson<DashboardSummary>(`/dashboard/summary${filterQuery(filters)}`, signal);
+}
+
+/** Download link for the weekly totals behind the current view, as CSV. */
+export function exportUrl(filters: DashboardFilters): string {
+  return `${API_URL}/dashboard/export${filterQuery(filters)}`;
 }

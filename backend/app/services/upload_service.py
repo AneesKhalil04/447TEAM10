@@ -185,3 +185,32 @@ def _audit_entry(
         filename=batch.filename,
         details=details,
     )
+
+
+def delete_upload(db: Session, batch: UploadBatch, deleted_by: StaffUser) -> int:
+    """Remove an upload and every week it still holds, and log it. Returns the weeks removed."""
+    weeks = sorted(row.week_start for row in batch.usage_rows)
+    details = {
+        "rows": len(weeks),
+        "first_week": weeks[0].isoformat() if weeks else None,
+        "last_week": weeks[-1].isoformat() if weeks else None,
+        "uploaded_at": batch.uploaded_at.isoformat() if batch.uploaded_at else None,
+    }
+    try:
+        db.add(
+            AuditLog(
+                user_id=deleted_by.id,
+                username=deleted_by.username,
+                action=AuditAction.DELETE,
+                upload_batch_id=None,  # the batch is gone once this commits
+                office=batch.data_source.office.name,
+                filename=batch.filename,
+                details=details,
+            )
+        )
+        db.delete(batch)  # its usage rows go with it
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return len(weeks)

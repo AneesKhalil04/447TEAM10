@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { fetchDashboardSummary, type DashboardFilters } from "../../api/dashboard";
+import { exportUrl, fetchDashboardSummary, type DashboardFilters } from "../../api/dashboard";
 import type { DashboardSummary, DateRange } from "../../types/dashboard";
 import DashboardFiltersBar from "./DashboardFiltersBar";
 import KpiCard from "./KpiCard";
@@ -25,6 +25,7 @@ const RANGE_OPTIONS: { preset: RangePreset; label: string }[] = [
   { preset: "all", label: "All time" },
 ];
 const DEFAULT_PRESET = 12;
+const SPARKLINE_WEEKS = 12;
 
 /**
  * Dates for a preset, counting back from the latest uploaded week (not today, so late uploads
@@ -86,6 +87,9 @@ function Dashboard({ fetchSummary = fetchDashboardSummary, onGoToUpload }: Dashb
   const comparedTo = typeof preset === "number" ? `previous ${preset} weeks` : undefined;
   const series = summary ? (period === "month" ? groupByMonth(summary.weeks) : summary.weeks) : [];
   const per = period === "month" ? "month" : "week";
+  // KPI sparklines always show the latest weeks of the current view, at most 12.
+  const trend = summary ? summary.weeks.slice(-SPARKLINE_WEEKS) : [];
+  const trendLabel = `last ${trend.length} week${trend.length === 1 ? "" : "s"} shown`;
 
   return (
     <>
@@ -99,15 +103,36 @@ function Dashboard({ fetchSummary = fetchDashboardSummary, onGoToUpload }: Dashb
       )}
 
       {!summary && loading && (
-        <p className="dash-status" role="status">
-          Loading dashboard&hellip;
-        </p>
+        <div className="dash-skeleton">
+          <p className="visually-hidden" role="status">
+            Loading dashboard&hellip;
+          </p>
+          <div className="skeleton-block skeleton-takeaway" />
+          <div className="dash-kpis" aria-hidden="true">
+            {[0, 1, 2].map((index) => (
+              <div key={index} className="dash-card skeleton-card">
+                <div className="skeleton-block skeleton-line short" />
+                <div className="skeleton-block skeleton-line tall" />
+                <div className="skeleton-block skeleton-line" />
+              </div>
+            ))}
+          </div>
+          <div className="dash-grid" aria-hidden="true">
+            <div className="dash-card skeleton-block skeleton-chart" />
+            <div className="dash-card skeleton-block skeleton-chart" />
+          </div>
+        </div>
       )}
 
       {summary && !summary.data_range && (
         <div className="dash-card dash-empty">
+          <img src="/umbc-shield.png" alt="" width={48} height={48} />
           <div className="card-title">No data yet</div>
-          <p className="card-note">Upload a weekly or monthly file to see totals and charts here.</p>
+          <p className="card-note">
+            {onGoToUpload
+              ? "Upload a weekly or monthly file to see totals and charts here."
+              : "Totals and charts appear here once an office uploads its first file."}
+          </p>
           {onGoToUpload && (
             <button type="button" className="primary-button" onClick={onGoToUpload}>
               Go to Upload data
@@ -120,17 +145,27 @@ function Dashboard({ fetchSummary = fetchDashboardSummary, onGoToUpload }: Dashb
         <div className="dash-body" aria-busy={loading}>
           <p className="dash-takeaway">{takeaway(summary, filters, preset)}</p>
 
-          <div className="range-presets" role="group" aria-label="Date range">
-            {RANGE_OPTIONS.map((option) => (
-              <button
-                key={option.label}
-                type="button"
-                aria-pressed={preset === option.preset}
-                onClick={() => choosePreset(option.preset)}
-              >
-                {option.label}
+          <div className="dash-actions">
+            <div className="range-presets" role="group" aria-label="Date range">
+              {RANGE_OPTIONS.map((option) => (
+                <button
+                  key={option.label}
+                  type="button"
+                  aria-pressed={preset === option.preset}
+                  onClick={() => choosePreset(option.preset)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+            <div className="dash-export">
+              <a className="reset-button" href={exportUrl(filters)} download>
+                Export CSV
+              </a>
+              <button type="button" className="reset-button" onClick={() => window.print()}>
+                Print
               </button>
-            ))}
+            </div>
           </div>
 
           <div className="dash-toolbar">
@@ -171,18 +206,24 @@ function Dashboard({ fetchSummary = fetchDashboardSummary, onGoToUpload }: Dashb
               previousValue={summary.previous_totals?.visits ?? null}
               window={windowLabel(filters, preset)}
               comparedTo={comparedTo}
+              trend={trend.map((week) => week.visits)}
+              trendLabel={trendLabel}
             />
             <KpiCard
               label="Students served"
               value={summary.totals.students_served}
               previousValue={summary.previous_totals?.students_served ?? null}
               comparedTo={comparedTo}
+              trend={trend.map((week) => week.students_served)}
+              trendLabel={trendLabel}
             />
             <KpiCard
               label="Pounds distributed"
               value={summary.totals.pounds_distributed}
               previousValue={summary.previous_totals?.pounds_distributed ?? null}
               comparedTo={comparedTo}
+              trend={trend.map((week) => week.pounds_distributed)}
+              trendLabel={trendLabel}
             />
           </div>
 

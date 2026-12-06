@@ -1,18 +1,19 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import JSONResponse, Response
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.auth import CurrentUser, Uploader
+from app.auth import AdminUser, CurrentUser, Uploader
 from app.db import get_db
 from app.models import DataSource, Office, Role, ServiceUsage, StaffUser, UploadBatch
 from app.schemas.upload import (
     ConflictOut,
     RowErrorOut,
     UploadConflictResponse,
+    UploadDeleteResult,
     UploadErrorResponse,
     UploadHistoryItem,
     UploadResult,
@@ -24,7 +25,7 @@ from app.services.upload_parser import (
     read_rows,
     validate_rows,
 )
-from app.services.upload_service import find_conflicts, resolve_rows, save_upload
+from app.services.upload_service import delete_upload, find_conflicts, resolve_rows, save_upload
 
 router = APIRouter(prefix="/uploads", tags=["uploads"])
 
@@ -180,4 +181,19 @@ async def create_upload(
         first_week=min(weeks),
         last_week=max(weeks),
         uploaded_at=result.batch.uploaded_at,
+    )
+
+
+@router.delete("/{upload_batch_id}", response_model=UploadDeleteResult)
+def remove_upload(
+    upload_batch_id: int, db: Annotated[Session, Depends(get_db)], admin: AdminUser
+) -> UploadDeleteResult:
+    """Undo an upload: delete it and the weeks it still holds. Admins only; it is audit logged."""
+    batch = db.get(UploadBatch, upload_batch_id)
+    if batch is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Upload {upload_batch_id} does not exist.")
+    filename = batch.filename
+    removed = delete_upload(db, batch, admin)
+    return UploadDeleteResult(
+        upload_batch_id=upload_batch_id, filename=filename, deleted_rows=removed
     )

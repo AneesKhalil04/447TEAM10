@@ -49,3 +49,9 @@ class UploadHistoryItem(BaseModel):
     first_week: date | None
     last_week: date | None
     uploaded_by: str | None = Field(description="Username, if the account still exists")
+
+
+class UploadDeleteResult(BaseModel):
+    upload_batch_id: int
+    filename: str
+    deleted_rows: int = Field(description="Weeks of data removed from the dashboard")

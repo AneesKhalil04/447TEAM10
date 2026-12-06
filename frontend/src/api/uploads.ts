@@ -1,5 +1,5 @@
-import type { DataSource, UploadHistoryItem, UploadOutcome } from "../types/upload";
-import { API_URL, apiFetch, getJson } from "./client";
+import type { DataSource, UploadDeleteResult, UploadHistoryItem, UploadOutcome } from "../types/upload";
+import { API_URL, apiFetch, getJson, sendJson } from "./client";
 
 export const TEMPLATE_URL = `${API_URL}/uploads/template`;
 
@@ -31,4 +31,9 @@ export async function uploadFile(file: File, dataSourceId: number, replace = fal
   }
   const detail = body?.message ?? body?.detail;
   throw new Error(typeof detail === "string" ? detail : `Upload failed (${response.status}).`);
+}
+
+/** Admins only: remove an upload and every week it still holds. */
+export function deleteUpload(uploadBatchId: number): Promise<UploadDeleteResult> {
+  return sendJson<UploadDeleteResult>("DELETE", `/uploads/${uploadBatchId}`, undefined);
 }

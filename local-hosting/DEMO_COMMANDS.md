@@ -82,7 +82,7 @@ curl -c cookies.txt -H "Content-Type: application/json" -d '{"username": "admin"
 curl -b cookies.txt -X POST http://localhost:8000/testing/reset -H "Content-Type: application/json" -d '{"load_sample": true}'
 ```
 
-You can also do this later from the website: sign in as `admin`, open the **Testing** tab, then **Reset to sample data**.
+You can also do this later from the website: sign in as `admin`, click your name in the top right, choose **Testing tools**, then **Reset to sample data**.
 
 ## 8. Start the website
 
@@ -136,7 +136,7 @@ Or use DBeaver with host `localhost`, port `5432`, database `retriever_essential
 | `Port 5173 is in use` | The website is already running in another window. Use that one, or close it first. |
 | Dashboard says it cannot reach the API | Run steps 4 and 5. Check `docker compose logs backend` for errors. |
 | Blank white page | Stop the website with Ctrl+C, run `npm run dev` again and refresh the browser with Ctrl+F5. |
-| No Testing tab | Sign in as `admin`; other roles never see it. If the admin still does not, the backend was started without `ENABLE_TEST_TOOLS`: use the repo's `docker-compose.yml` and run step 3 again. |
+| No Testing tools in the account menu | Sign in as `admin`; other roles never see it. If the admin still does not, the backend was started without `ENABLE_TEST_TOOLS`: use the repo's `docker-compose.yml` and run step 3 again. |
 | "Incorrect username or password" for a demo account | Run step 6 again; it restores the demo passwords. |
 | Sent back to the sign-in page with "Your session ended" | Sessions last 8 hours, and resetting an account's password signs it out. Sign in again. |
 | `running scripts is disabled on this system` | Start the script with `powershell -ExecutionPolicy Bypass -File local-hosting\start_demo.ps1`. |

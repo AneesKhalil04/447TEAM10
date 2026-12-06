@@ -24,7 +24,7 @@ export interface AuditEntry {
   id: number;
   created_at: string;
   username: string;
-  action: "upload" | "replace";
+  action: "upload" | "replace" | "delete";
   office: string;
   filename: string;
   upload_batch_id: number | null;

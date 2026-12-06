@@ -1,0 +1,62 @@
+.account-page {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.account-page h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+}
+
+.account-summary dl {
+  margin: 0.75rem 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.account-summary dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border-line);
+}
+
+.account-summary dt {
+  color: var(--chart-label);
+  font-size: 0.85rem;
+}
+
+.account-summary dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-width: 24rem;
+}
+
+.account-form label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-top: 0.4rem;
+}
+
+.account-form input {
+  font: inherit;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border-line);
+  border-radius: 6px;
+  background: var(--panel-bg);
+  color: inherit;
+}
+
+.account-form .primary-button {
+  margin-top: 1rem;
+  align-self: flex-start;
+}

@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Office, Role, StaffUser
-from app.security import MIN_PASSWORD_LENGTH, USERNAME_PATTERN, hash_password
+from app.security import MIN_PASSWORD_LENGTH, USERNAME_PATTERN, hash_password, verify_password
 
 
 class UserError(ValueError):
@@ -83,5 +83,18 @@ def update_user(
     if is_active is not None and is_active != user.is_active:
         user.is_active = is_active
         user.session_version += 1
+    db.commit()
+    return user
+
+
+def change_own_password(db: Session, user: StaffUser, current: str, new: str) -> StaffUser:
+    """A user changing their own password must prove they know the current one."""
+    if not verify_password(user.password_hash, current):
+        raise UserError("Your current password is not correct.")
+    check_password(new)
+    if new == current:
+        raise UserError("Choose a new password that is different from the current one.")
+    user.password_hash = hash_password(new)
+    user.session_version += 1  # signs out other devices; the caller issues a fresh cookie
     db.commit()
     return user
