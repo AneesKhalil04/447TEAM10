@@ -232,3 +232,9 @@
   white-space: normal;
   min-width: 14rem;
 }
+
+.upload-batch-summary {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
